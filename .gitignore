@@ -1,0 +1,56 @@
+# Xcode
+*.pbxproj
+*.xcodeproj/
+*.xcworkspace/
+xcshareddata/
+xcuserdata/
+*.xccheckout
+*.moved-aside
+DerivedData/
+*.hmap
+*.ipa
+*.xcarchive
+*.dSYM.zip
+*.dSYM
+
+# Build files
+build/
+.build/
+
+# CocoaPods
+Pods/
+Podfile.lock
+*.podspec.json
+
+# Carthage
+Carthage/Build
+
+# Swift Package Manager
+.swiftpm/
+Package.resolved
+
+# IDE
+.vscode/
+.idea/
+*.swiftpm
+
+# OS
+.DS_Store
+.AppleDouble
+.LSOverride
+*.swiftpm
+
+# Temporary files
+*.tmp
+*.log
+.env
+.env.local
+
+# Test coverage
+coverage/
+*.profraw
+*.profdata
+
+# Other
+.env
+.secrets
