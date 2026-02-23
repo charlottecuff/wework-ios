@@ -11,9 +11,23 @@ This is an iOS application built with Swift using Xcode.
 - macOS 12.0 or later (for development)
 
 ## Setup Instructions
+
+### iOS App
 1. Clone the repository
 2. Open the `.xcodeproj` or `.xcworkspace` file in Xcode
 3. Build and run on the iOS Simulator or physical device
+
+### Backend Setup (Docker)
+1. Copy `.env.example` to `.env` and configure secure passwords:
+   ```bash
+   cp .env.example .env
+   ```
+2. Edit `.env` with your secure credentials (DO NOT commit this file)
+3. Start Docker containers:
+   ```bash
+   docker-compose up -d
+   ```
+4. Access phpMyAdmin at `http://localhost:8080`
 
 ## Project Structure
 ```
