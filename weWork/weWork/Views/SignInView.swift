@@ -1,17 +1,31 @@
 import SwiftUI
+import UIKit
 
 struct SignInView: View {
     @State private var employeeNumber = ""
     @State private var password = ""
+    let backgroundGradient = LinearGradient(
+            colors: [
+                Color(red: 4/255, green: 55/255, blue: 93/255), // dark blue top
+                Color(red: 44/255, green: 93/255, blue: 125/255)  // darker blue bottom
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
 
     var body: some View {
         ZStack {
-            Color("BackgroundColor").ignoresSafeArea()
+            //background
+            backgroundGradient.ignoresSafeArea()
+            Image("BackgroundLines")
+                .resizable(resizingMode: .tile)
+                .blendMode(.screen)
+                .ignoresSafeArea()
 
             VStack(spacing: 30) {
                 Spacer()
 
-                Image("wework-logo")
+                Image("WeWorkLogo")
                     .resizable()
                     .scaledToFit()
                     .frame(width: 240)
@@ -43,7 +57,7 @@ struct SignInView: View {
                         Text("Sign In")
                             .frame(maxWidth: .infinity)
                             .padding()
-                            .background(Color("OrangeColor"))
+                            .background(Color.orange)
                             .foregroundColor(.white)
                             .fontWeight(.semibold)
                             .cornerRadius(8)
