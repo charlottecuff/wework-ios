@@ -88,13 +88,16 @@ struct WeWorkTextField: View {
             Text(label)
                 .foregroundColor(.white)
                 .font(.subheadline)
+                .frame(maxWidth: .infinity, alignment: .leading) 
             TextField(placeholder, text: $text)
                 .padding(12)
+                .frame(maxWidth: .infinity) 
                 .background(Color.white)
                 .cornerRadius(6)
                 .autocapitalization(.none)
                 .keyboardType(isEmail ? .emailAddress : isNumber ? .numberPad : .default)
         }
+        .frame(maxWidth: .infinity) 
     }
 }
 
@@ -109,11 +112,14 @@ struct WeWorkSecureField: View {
             Text(label)
                 .foregroundColor(.white)
                 .font(.subheadline)
+                .frame(maxWidth: .infinity, alignment: .leading)
             SecureField(placeholder, text: $text)
                 .padding(12)
+                .frame(maxWidth: .infinity)
                 .background(Color.white)
                 .cornerRadius(6)
         }
+        .frame(maxWidth: .infinity)
     }
 }
 

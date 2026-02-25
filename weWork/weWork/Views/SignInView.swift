@@ -21,61 +21,56 @@ struct SignInView: View {
                 .resizable(resizingMode: .tile)
                 .blendMode(.screen)
                 .ignoresSafeArea()
-
-            VStack(spacing: 30) {
-                Spacer()
-
-                Image("WeWorkLogo")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 240)
-
-                // Form card
-                VStack(spacing: 16) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Employee Number")
-                            .foregroundColor(.white)
-                            .font(.subheadline)
-                        TextField("number", text: $employeeNumber)
-                            .padding(12)
-                            .background(Color.white)
-                            .cornerRadius(6)
-                            .keyboardType(.numberPad)
+            ScrollView{
+                VStack(spacing: 30) {
+                    Spacer()
+                    
+                    Image("WeWorkLogo")
+                        .scaledToFit()
+                        .frame(width: 220)
+                    
+                  
+                    VStack(spacing: 14) {
+                            Text("Employee Number")
+                                .foregroundColor(.white)
+                            TextField("number", text: $employeeNumber)
+                                .padding(12)
+                                .background(Color.white)
+                                .cornerRadius(6)
+                                .keyboardType(.numberPad)
+                            Text("Password")
+                                .foregroundColor(.white)
+                            SecureField("password", text: $password)
+                                .padding(12)
+                                .background(Color.white)
+                                .cornerRadius(6)
+                            Button(action: signIn) {
+                                Text("Sign In")
+                                    .frame(maxWidth: .infinity)
+                                    .padding()
+                                    .background(Color(red: 128/255, green: 197/255, blue: 190/255))
+                                    .foregroundColor(.white)
+                                    .fontWeight(.semibold)
+                                    .cornerRadius(8)
+                            }
+                        Button(action: {}) {
+                            Text("Forgot password?")
+                                .underline()
+                                .font(.subheadline)
+                                .background(Color(red: 90/255, green: 155/255, blue: 122/255).opacity(0.3))
+                                .foregroundColor(.white)
+                                .fontWeight(.semibold)
+                              
+                        }
                     }
-
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Password")
-                            .foregroundColor(.white)
-                            .font(.subheadline)
-                        SecureField("password", text: $password)
-                            .padding(12)
-                            .background(Color.white)
-                            .cornerRadius(6)
-                    }
-
-                    Button(action: signIn) {
-                        Text("Sign In")
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color.orange)
-                            .foregroundColor(.white)
-                            .fontWeight(.semibold)
-                            .cornerRadius(8)
-                    }
-                    .padding(.top, 8)
-
-                    Button(action: {}) {
-                        Text("Forgot password?")
-                            .underline()
-                            .font(.subheadline)
-                            .foregroundColor(Color("OrangeColor"))
-                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(24)
+                    .background(Color(red: 90/255, green: 155/255, blue: 122/255).opacity(0.3))
+                    .cornerRadius(16)
+                    .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 40)
                 }
-                .padding(24)
-                .background(Color("CardColor"))
-                .cornerRadius(16)
-                .padding(.horizontal, 24)
-
                 Spacer()
 
                 // Bottom register link
@@ -98,7 +93,7 @@ struct SignInView: View {
     }
 
     private func signIn() {
-        // hook to AuthViewModel
+        //todo
     }
 }
 
