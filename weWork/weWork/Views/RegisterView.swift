@@ -8,6 +8,7 @@ struct RegisterView: View {
     @State private var confirmPassword = ""
     @State private var employeeNumber = ""
     @Environment(\.dismiss) private var dismiss
+     @EnvironmentObject var authViewModel: AuthenticationViewLogic
     
     let backgroundGradient = LinearGradient(
         colors: [
@@ -45,17 +46,29 @@ struct RegisterView: View {
                         WeWorkSecureField(label: "Confirm Password", placeholder: "password",        text: $confirmPassword)
                         WeWorkTextField(label: "Employee Number",    placeholder: "employee number", text: $employeeNumber, isNumber: true)
 
+                        if authViewModel.showError {
+                            Text(authViewModel.errorMessage)
+                                .foregroundColor(.red)
+                                .font(.caption)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                       
                         Spacer().frame(height: 8)
 
-                        Button(action: register) {
-                            Text("Done")
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 45)
-                                .background(Color(red: 128/255, green: 197/255, blue: 190/255))
-                                .foregroundColor(.white)
-                                .fontWeight(.semibold)
-                                .cornerRadius(6)
+                       //  show loading spinner or button UI extra
+                        if authViewModel.isLoading {
+                            ProgressView()
+                                .tint(.white)
+                        } else {
+                            Button(action: register) {
+                                Text("Done")
+                                    .frame(maxWidth: .infinity)
+                                    .frame(height: 45)
+                                    .background(Color(red: 128/255, green: 197/255, blue: 190/255))
+                                    .foregroundColor(.white)
+                                    .fontWeight(.semibold)
+                                    .cornerRadius(6)
+                            }
                         }
                     }
                     .padding(24)
@@ -63,7 +76,7 @@ struct RegisterView: View {
                     .cornerRadius(16)
                     .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
                     .padding(.horizontal, 24)
-                    .padding(.bottom, 40) 
+                    .padding(.bottom, 40)
                 }
             }
         }
@@ -71,7 +84,14 @@ struct RegisterView: View {
     }
 
     private func register() {
-        // hook to AuthViewModel
+        authViewModel.register(
+            name: name,
+            surname: surname,
+            email: email,
+            password: password,
+            confirmPassword: confirmPassword,
+            employeeNumber: employeeNumber
+        )
     }
 }
 

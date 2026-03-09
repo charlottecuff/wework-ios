@@ -5,9 +5,13 @@
 //  Created by Charlotte  on 25/02/2026.
 //
 
+
 import Foundation
 import SwiftUI
 import Combine
+import CryptoKit
+import FirebaseAuth
+import FirebaseFirestore
 
 class AuthenticationViewLogic: ObservableObject {
     @Published var userRole: UserRole = .loggedOut
