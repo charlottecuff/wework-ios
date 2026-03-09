@@ -18,6 +18,17 @@ class AuthenticationViewLogic: ObservableObject {
     @Published var errorMessage: String = ""
     @Published var showError: Bool = false
 
+// Hash function using SHA256 from Apple's CryptoKit framework
+// Converts sensitive data such as NI numbers and bank details
+// into a fixed length hexadecimal string that cannot be reversed
+// This ensures sensitive data is never stored in plain text in Firebase
+    private func hash(_ value: String) -> String {
+        let data = Data(value.utf8)
+        let hash = SHA256.hash(data: data)
+        return hash.compactMap { String(format: "%02x", $0) }.joined()
+    }
+
+
     func signIn(employeeNumber: String, password: String) {
         errorMessage = ""
         showError = false
