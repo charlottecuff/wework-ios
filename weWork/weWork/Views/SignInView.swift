@@ -31,19 +31,8 @@ struct SignInView: View {
                     
                   
                     VStack(spacing: 14) {
-                            Text("Employee Number")
-                                .foregroundColor(.white)
-                            TextField("number", text: $employeeNumber)
-                                .padding(12)
-                                .background(Color.white)
-                                .cornerRadius(6)
-                                .keyboardType(.numberPad)
-                            Text("Password")
-                                .foregroundColor(.white)
-                            SecureField("password", text: $password)
-                                .padding(12)
-                                .background(Color.white)
-                                .cornerRadius(6)
+                        WeWorkTextField(label: "Employee Number",               placeholder: "Employee Number",            text: $employeeNumber)
+                        WeWorkSecureField(label: "Password", placeholder: "password",        text: $password)
                             Button(action: signIn) {
                                 Text("Sign In")
                                     .frame(maxWidth: .infinity)
@@ -95,7 +84,77 @@ struct SignInView: View {
     private func signIn() {
         //todo
     }
+    struct WeWorkTextField: View {
+        let label: String
+        let placeholder: String
+        @Binding var text: String
+        var isEmail = false
+        var isNumber = false
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(label)
+                    .foregroundColor(.white)
+                    .font(.subheadline)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                ZStack(alignment: .leading) {
+                    if text.isEmpty {
+                        Text(placeholder)
+                            .foregroundColor(.gray)
+                            .padding(.leading, 16)
+                    }
+                    TextField("", text: $text)
+                        .padding(12)
+                        .foregroundColor(.black)
+                        .keyboardType(isEmail ? .emailAddress : isNumber ? .numberPad : .default)
+                        .autocapitalization(.none)
+                        .disableAutocorrection(true)
+                }
+                .frame(maxWidth: .infinity)
+                .background(Color.white)
+                .cornerRadius(6)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    // Reusable secure field component
+    struct WeWorkSecureField: View {
+        let label: String
+        let placeholder: String
+        @Binding var text: String
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(label)
+                    .foregroundColor(.white)
+                    .font(.subheadline)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                ZStack(alignment: .leading) {
+                    if text.isEmpty {
+                        Text(placeholder)
+                            .foregroundColor(.gray)
+                            .padding(.leading, 16)
+                    }
+                    SecureField("", text: $text)
+                        .padding(12)
+                        .foregroundColor(.black)
+                        .textContentType(.password)
+                        .autocapitalization(.none)
+                        .disableAutocorrection(true)
+                }
+                .frame(maxWidth: .infinity)
+                .background(Color.white)
+                .cornerRadius(6)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+    
 }
+
 
 #Preview {
     NavigationStack {

@@ -8,7 +8,7 @@ struct RegisterView: View {
     @State private var confirmPassword = ""
     @State private var employeeNumber = ""
     @Environment(\.dismiss) private var dismiss
-     @EnvironmentObject var authViewModel: AuthenticationViewLogic
+     @EnvironmentObject var authenticationViewLogic: AuthenticationViewLogic
     
     let backgroundGradient = LinearGradient(
         colors: [
@@ -42,12 +42,15 @@ struct RegisterView: View {
                         WeWorkTextField(label: "Name",               placeholder: "name",            text: $name)
                         WeWorkTextField(label: "Surname",            placeholder: "surname",         text: $surname)
                         WeWorkTextField(label: "Email",              placeholder: "email",           text: $email,          isEmail: true)
-                        WeWorkSecureField(label: "Password",         placeholder: "password",        text: $password)
+                      
+                        WeWorkSecureField(label: "Password", placeholder: "password",        text: $password)
+                        
                         WeWorkSecureField(label: "Confirm Password", placeholder: "password",        text: $confirmPassword)
+                        
                         WeWorkTextField(label: "Employee Number",    placeholder: "employee number", text: $employeeNumber, isNumber: true)
 
-                        if authViewModel.showError {
-                            Text(authViewModel.errorMessage)
+                        if authenticationViewLogic.showError {
+                            Text(authenticationViewLogic.errorMessage)
                                 .foregroundColor(.red)
                                 .font(.caption)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -56,7 +59,7 @@ struct RegisterView: View {
                         Spacer().frame(height: 8)
 
                        //  show loading spinner or button UI extra
-                        if authViewModel.isLoading {
+                        if authenticationViewLogic.isLoading {
                             ProgressView()
                                 .tint(.white)
                         } else {
@@ -84,7 +87,7 @@ struct RegisterView: View {
     }
 
     private func register() {
-        authViewModel.register(
+        authenticationViewLogic.register(
             name: name,
             surname: surname,
             email: email,
@@ -108,16 +111,26 @@ struct WeWorkTextField: View {
             Text(label)
                 .foregroundColor(.white)
                 .font(.subheadline)
-                .frame(maxWidth: .infinity, alignment: .leading) 
-            TextField(placeholder, text: $text)
-                .padding(12)
-                .frame(maxWidth: .infinity) 
-                .background(Color.white)
-                .cornerRadius(6)
-                .autocapitalization(.none)
-                .keyboardType(isEmail ? .emailAddress : isNumber ? .numberPad : .default)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            ZStack(alignment: .leading) {
+                if text.isEmpty {
+                    Text(placeholder)
+                        .foregroundColor(.gray)
+                        .padding(.leading, 16)
+                }
+                TextField("", text: $text)
+                    .padding(12)
+                    .foregroundColor(.black)           
+                       .keyboardType(isEmail ? .emailAddress : isNumber ? .asciiCapable :              .default)
+                    .autocapitalization(.none)
+                    .disableAutocorrection(true)
+            }
+            .frame(maxWidth: .infinity)
+            .background(Color.white)
+            .cornerRadius(6)
         }
-        .frame(maxWidth: .infinity) 
+        .frame(maxWidth: .infinity)
     }
 }
 
@@ -133,11 +146,23 @@ struct WeWorkSecureField: View {
                 .foregroundColor(.white)
                 .font(.subheadline)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            SecureField(placeholder, text: $text)
-                .padding(12)
-                .frame(maxWidth: .infinity)
-                .background(Color.white)
-                .cornerRadius(6)
+
+            ZStack(alignment: .leading) {
+                if text.isEmpty {
+                    Text(placeholder)
+                        .foregroundColor(.gray)
+                        .padding(.leading, 16)
+                }
+                SecureField("", text: $text)
+                    .padding(12)
+                    .foregroundColor(.black)           
+                    .textContentType(.password)
+                    .autocapitalization(.none)
+                    .disableAutocorrection(true)
+            }
+            .frame(maxWidth: .infinity)
+            .background(Color.white)
+            .cornerRadius(6)
         }
         .frame(maxWidth: .infinity)
     }
@@ -147,4 +172,5 @@ struct WeWorkSecureField: View {
     NavigationStack {
         RegisterView()
     }
+    .environmentObject(AuthenticationViewLogic())
 }

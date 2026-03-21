@@ -18,12 +18,12 @@ enum UserRole {
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var items: [Item]
-    @StateObject private var AuthViewLogic = AuthenticationViewLogic()
+    @StateObject private var authViewLogic = AuthenticationViewLogic()
 
     var body: some View {
         NavigationStack {
            
-           switch AuthViewLogic.userRole {
+           switch authViewLogic.userRole {
             case .admin:
                 RotaView()
             case .manager:
@@ -34,7 +34,7 @@ struct ContentView: View {
                 LogoutView()
             }
         }
-        .environmentObject(AuthViewLogic)
+        .environmentObject(authViewLogic)
     }
 }
 #Preview {
