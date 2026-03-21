@@ -72,15 +72,51 @@ class AuthenticationViewLogic: ObservableObject {
         }
         
         isLoading = true
+// sign in anonymously so Firestore rules allow the read
+        // (rules require request.auth != null)
+        
+        let doLookup = {
+            self.lookupAndRegister(
+                db: db,
+                name: name,
+                surname: surname,
+                email: email,
+                password: password,
+                employeeNumber: employeeNumber
+            )
+        }
+
+         if Auth.auth().currentUser != nil {
+            // already have a session (anonymous or real) — go straight to lookup
+            doLookup()
+        } else {
+            Auth.auth().signInAnonymously { result, error in
+                if let error = error {
+                    DispatchQueue.main.async {
+                        self.isLoading = false
+                        self.errorMessage = "Auth error: \(error.localizedDescription)"
+                        self.showError = true
+                    }
+                    return
+                }
+                print("Debug: signed in anonymously uid=\(result?.user.uid ?? "nil")")
+                doLookup()
+            }
+        }
+    }
+     private func lookupAndRegister(db: Firestore, name: String, surname: String, email: String, password: String, employeeNumber: String) {
+        print("Debug: running lookup as uid=\(Auth.auth().currentUser?.uid ?? "nil")")
+
         // checking to see if employee number already exists in Firestore
         db.collection("userAcc")
             .whereField("employeeNumber", isEqualTo: employeeNumber)
             .getDocuments { snapshot, error in
-                if let error = error {
+                if let error = error as NSError? {
+                    print("Firestore error: domain=\(error.domain) code=\(error.code) msg=\(error.localizedDescription)")
                     DispatchQueue.main.async {
+                        self.isLoading = false
                         self.errorMessage = error.localizedDescription
                         self.showError = true
-                        self.isLoading = false
                     }
                     return
                 }
@@ -94,7 +130,7 @@ class AuthenticationViewLogic: ObservableObject {
                 }
                 
                 let data = document.data()
-                // fields that must be empty or null for a first-time registration
+                // fields that must be empty/nil for a first-time registration
                 let fieldsToCheck = ["email", "name", "surname", "uid"]
                 
                 let isFirstTime = fieldsToCheck.allSatisfy { key in
@@ -113,64 +149,78 @@ class AuthenticationViewLogic: ObservableObject {
                     return
                 }
                 
-                // create Firebse Auth user
-                Auth.auth().createUser(withEmail: email, password: password) { result, authError in
-                    DispatchQueue.main.async {
-                        if let authError = authError {
-                            self.isLoading = false
-                            self.errorMessage = authError.localizedDescription
-                            self.showError = true
-                            return
-                        }
-                        
-                        guard let uid = result?.user.uid else {
-                            self.isLoading = false
-                            self.errorMessage = "Failed to create user"
-                            self.showError = true
-                            return
-                        }
-                        
-                        //update the existing userAcc document
-                        var updateData: [String: Any] = [
-                            "email": email,
-                            "name": name,
-                            "surname": surname,
-                            "uid": uid,
-                            "registeredAt": FieldValue.serverTimestamp()
-                        ]
-                        // keep existing role if present
-                        if let role = data["role"] as? String {
-                            updateData["role"] = role
-                        }
-                        
-                        
-                        db.collection("userAcc").document(document.documentID).updateData(updateData) { updateError in
-                            DispatchQueue.main.async {
-                                self.isLoading = false
-                                if let updateError = updateError {
-                                    self.errorMessage = updateError.localizedDescription
+               // link the anonymous user to email/password credentials
+                // This upgrades the anonymous account rather than creating a new one
+                let credential = EmailAuthProvider.credential(withEmail: email, password: password)
+
+               if let anonymousUser = Auth.auth().currentUser, anonymousUser.isAnonymous {
+                    // link anonymous session → real email/password account
+                    anonymousUser.link(with: credential) { result, linkError in
+                        if let linkError = linkError as NSError? {
+                            // If email already exists in Auth, fall back to createUser
+                            if linkError.code == AuthErrorCode.emailAlreadyInUse.rawValue {
+                                self.createAndUpdateUser(db: db, email: email, password: password, name: name, surname: surname, document: document, data: data)
+                            } else {
+                                DispatchQueue.main.async {
+                                    self.isLoading = false
+                                    self.errorMessage = linkError.localizedDescription
                                     self.showError = true
-                                    return
-                                }
-                                
-                                // successfully registered and document updated
-                                self.currentUserId = uid
-                                if let roleString = updateData["role"] as? String {
-                                    switch roleString {
-                                    case "admin": self.userRole = .admin
-                                    case "manager": self.userRole = .manager
-                                    case "employee": self.userRole = .employee
-                                    default: self.userRole = .loggedOut
-                                    }
-                                } else {
-                                    self.userRole = .employee
                                 }
                             }
+                            return
                         }
-                        
+                        guard let uid = result?.user.uid else { return }
+                        self.updateFirestoreDocument(db: db, document: document, data: data, uid: uid, name: name, surname: surname, email: email)
                     }
+                } else {
+                    // already signed in as a real user — just create account
+                    self.createAndUpdateUser(db: db, email: email, password: password, name: name, surname: surname, document: document, data: data)
                 }
             }
+    }
+    private func createAndUpdateUser(db: Firestore, email: String, password: String, name: String, surname: String, document: QueryDocumentSnapshot, data: [String: Any]) {
+        Auth.auth().createUser(withEmail: email, password: password) { result, error in
+            if let error = error {
+                DispatchQueue.main.async {
+                    self.isLoading = false
+                    self.errorMessage = error.localizedDescription
+                    self.showError = true
+                }
+                return
+            }
+            guard let uid = result?.user.uid else { return }
+            self.updateFirestoreDocument(db: db, document: document, data: data, uid: uid, name: name, surname: surname, email: email)
+        }
+    }
+
+    private func updateFirestoreDocument(db: Firestore, document: QueryDocumentSnapshot, data: [String: Any], uid: String, name: String, surname: String, email: String) {
+        var updateData: [String: Any] = [
+            "email": email,
+            "name": name,
+            "surname": surname,
+            "uid": uid,
+            "registeredAt": FieldValue.serverTimestamp()
+        ]
+        if let role = data["role"] as? String {
+            updateData["role"] = role
+        }
+
+        db.collection("userAcc").document(document.documentID).updateData(updateData) { error in
+            DispatchQueue.main.async {
+                self.isLoading = false
+                if let error = error {
+                    self.errorMessage = error.localizedDescription
+                    self.showError = true
+                    return
+                }
+                self.currentUserId = uid
+                switch updateData["role"] as? String {
+                case "admin":    self.userRole = .admin
+                case "manager":  self.userRole = .manager
+                default:         self.userRole = .employee
+                }
+            }
+        }
     }
     
     func signIn(employeeNumber: String, password: String) {
@@ -179,15 +229,21 @@ class AuthenticationViewLogic: ObservableObject {
         isLoading = true
 
         guard let db = db else {
-            // Safe failure when Firebase not configured (e.g. previews)
-            DispatchQueue.main.async {
-                self.isLoading = false
-                self.errorMessage = "Firebase not configured"
-                self.showError = true
-            }
+            isLoading = false
+            errorMessage = "Firebase not configured"
+            showError = true
             return
         }
-        
+
+        // debug logging
+        // before querying
+        print("Debug: db=\(db != nil ? "present" : "nil")")
+        if let current = Auth.auth().currentUser {
+            print("Debug: currentUser uid=\(current.uid) email=\(current.email ?? "nil") isAnonymous=\(current.isAnonymous)")
+        } else {
+            print("Debug: currentUser = nil (not signed in)")
+        }
+
         db.collection("userAcc")
             .whereField("employeeNumber", isEqualTo: employeeNumber)
             .getDocuments { snapshot, error in
@@ -218,21 +274,38 @@ class AuthenticationViewLogic: ObservableObject {
                     }
                     return
                 }
-            }
-        
+                Auth.auth().signIn(withEmail: email, password: password) { result, authError in
+                    DispatchQueue.main.async {
+                        self.isLoading = false
+                        if let authError = authError {
+                            self.errorMessage = authError.localizedDescription
+                            self.showError = true
+                            return
+                        }
+                        self.currentUserId = result?.user.uid ?? ""
+                        switch roleString {
+                        case "admin":    self.userRole = .admin
+                        case "manager":  self.userRole = .manager
+                        case "employee": self.userRole = .employee
+                        default:         self.userRole = .loggedOut
+                        }
+                    }
+                }
+            } 
+    }   
+
+  
     func signOut() {
         do {
             try Auth.auth().signOut()
-                // reset local state
-                userRole = .loggedOut
-               currentUserId = ""
-               errorMessage = ""
-               showError = false
-               } catch {
-                   errorMessage = error.localizedDescription
-                   showError = true
-               }
+            userRole = .loggedOut
+            currentUserId = ""
+            errorMessage = ""
+            showError = false
+        } catch {
+            errorMessage = error.localizedDescription
+            showError = true
+        }
     }
-        
-    }
-}
+
+} 

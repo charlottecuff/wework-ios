@@ -95,6 +95,7 @@ struct RegisterView: View {
             confirmPassword: confirmPassword,
             employeeNumber: employeeNumber
         )
+        
     }
 }
 
