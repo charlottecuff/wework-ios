@@ -9,8 +9,7 @@ import UIKit
 
 struct TeamView: View {
     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
-    
-    // get current date formatted
+
     private var formattedDate: String {
         let formatter = DateFormatter()
         formatter.dateFormat = "EEE d MMM yyyy"
@@ -35,21 +34,28 @@ struct TeamView: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
+                // top bar
                 topBar
                     .background(
                         Color(red: 44/255, green: 93/255, blue: 125/255)
                             .ignoresSafeArea(edges: .top)
                     )
+
                 Spacer()
+
+                // action buttons card
+                actionButtons
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 100) // clear tab bar
+
             }
         }
     }
 
-    //  Top menuBar
+    // MARK: - Top Bar
     private var topBar: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                // date + greeting
                 VStack(alignment: .leading, spacing: 4) {
                     Text(formattedDate)
                         .font(.system(size: 13, weight: .regular))
@@ -62,7 +68,6 @@ struct TeamView: View {
 
                 Spacer()
 
-                // notification/menu button with badge
                 ZStack(alignment: .topTrailing) {
                     Button {
                         // handle menu tap
@@ -73,7 +78,6 @@ struct TeamView: View {
                             .padding(10)
                     }
 
-                    // notification badge
                     Text("5")
                         .font(.system(size: 10, weight: .bold))
                         .foregroundColor(.white)
@@ -89,9 +93,53 @@ struct TeamView: View {
         .padding(.bottom, 20)
     }
 
-    // get first name from Firestore user data
+    // MARK: - Action Buttons Card
+    private var actionButtons: some View {
+        VStack(spacing: 12) {
+            TeamActionButton(title: "My Team") {
+                // navigate to My Team
+            }
+            TeamActionButton(title: "Edit Rotas") {
+                // navigate to Edit Rotas
+            }
+            TeamActionButton(title: "View Rota") {
+                // navigate to View Rota
+            }
+            TeamActionButton(title: "Sales Report") {
+                // navigate to Sales Report
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(24)
+        .background(Color(red: 90/255, green: 155/255, blue: 122/255).opacity(0.3))
+        .cornerRadius(16)
+        .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
+        .padding(.horizontal, 5)
+        .padding(.bottom, -10)
+    }
+
     private var firstName: String {
         return "Charlotte"
+    }
+}
+
+// MARK: - Reusable Action Button
+struct TeamActionButton: View {
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 16)
+                .background(
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(Color(red: 44/255, green: 175/255, blue: 170/255).opacity(0.85))
+                )
+        }
     }
 }
 

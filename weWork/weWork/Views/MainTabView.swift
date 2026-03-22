@@ -36,7 +36,7 @@ struct MainTabView: View {
                     } label: {
                         Text(tabs[index])
                             .font(.system(size: 14, weight: selectedTab == index ? .semibold : .regular))
-                            .foregroundColor(selectedTab == index ? Color(red: 90/255, green: 155/255, blue: 122/255) : Color.black.opacity(0.6))
+                            .foregroundColor(selectedTab == index ? Color(red: 90/255, green: 155/255, blue: 122/255) : Color.white.opacity(0.6))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
                             .background(
@@ -53,8 +53,8 @@ struct MainTabView: View {
             .padding(.vertical, 6)
             .background(
                 Capsule()
-                    .fill(Color(red: 90/255, green: 155/255, blue: 122/255).opacity(0.70))
-                    .shadow(color: .black.opacity(0.15), radius: 10, x: 0, y: 4)
+                    .fill(Color(red: 90/255, green: 155/255, blue: 122/255).opacity(0.35))
+                    .shadow(color: .white.opacity(0.15), radius: 10, x: 0, y: 4)
             )
             .padding(.horizontal, 40)
             .padding(.bottom, 20)
