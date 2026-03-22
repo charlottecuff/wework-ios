@@ -7,7 +7,7 @@
 
 import SwiftUI
 import SwiftData
-// user roles enum
+
 enum UserRole {
     case admin
     case manager
@@ -16,19 +16,23 @@ enum UserRole {
 }
 
 struct ContentView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query private var items: [Item]
     @StateObject private var authViewLogic = AuthenticationViewLogic()
-    
+
     var body: some View {
-        Group {
+        NavigationStack {
             switch authViewLogic.userRole {
-            case .loggedOut:
-                SignInView(authViewLogic: authViewLogic)
             case .admin, .manager, .employee:
-                MainTabView(authViewLogic: authViewLogic)
+                MainTabView()
+            case .loggedOut:
+                LogoutView()
             }
         }
+        .environmentObject(authViewLogic)
     }
 }
+
 #Preview {
     ContentView()
         .modelContainer(for: Item.self, inMemory: true)
