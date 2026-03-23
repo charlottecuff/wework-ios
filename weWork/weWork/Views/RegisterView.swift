@@ -42,11 +42,8 @@ struct RegisterView: View {
                         WeWorkTextField(label: "Firstname",               placeholder: "firstname",            text: $firstname)
                         WeWorkTextField(label: "Surname",            placeholder: "surname",         text: $surname)
                         WeWorkTextField(label: "Email",              placeholder: "email",           text: $email,          isEmail: true)
-                      
                         WeWorkSecureField(label: "Password", placeholder: "password",        text: $password)
-                        
                         WeWorkSecureField(label: "Confirm Password", placeholder: "password",        text: $confirmPassword)
-                        
                         WeWorkTextField(label: "Employee Number",    placeholder: "employee number", text: $employeeNumber, isNumber: true)
 
                         if authViewLogic.showError {

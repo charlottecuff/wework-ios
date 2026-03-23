@@ -234,69 +234,86 @@ class AuthenticationViewLogic: ObservableObject {
             showError = true
             return
         }
-        // printing to debug console...
-        print("Attempting sign in with employeeNumber: '\(employeeNumber)'")
-        db.collection("userAcc")
-            .whereField("employeeNumber", isEqualTo: employeeNumber)
-            .getDocuments { snapshot, error in
-            print("snapshot documents count: \(snapshot?.documents.count ?? -1)")
-            snapshot?.documents.forEach { doc in
-                print("found doc id=\(doc.documentID) data=\(doc.data())")
-            }
-                if let error = error as NSError? {
-                    print("Firestore getDocuments error: domain=\(error.domain) code=\(error.code) userInfo=\(error.userInfo)")
-                    DispatchQueue.main.async {
-                        self.isLoading = false
-                        self.errorMessage = error.localizedDescription
-                        self.showError = true
+
+        let doQuery = {
+            print("Attempting sign in with employeeNumber: '\(employeeNumber)'")
+            db.collection("userAcc")
+                .whereField("employeeNumber", isEqualTo: employeeNumber)
+                .getDocuments { snapshot, error in
+                    print("snapshot documents count: \(snapshot?.documents.count ?? -1)")
+                    snapshot?.documents.forEach { doc in
+                        print("found doc id=\(doc.documentID) data=\(doc.data())")
                     }
-                    return
-                }
-
-                
-                guard let document = snapshot?.documents.first,
-                      let email = document.data()["email"] as? String,
-                      let roleString = document.data()["role"] as? String else {
-                    print("Guard failed — document=\(String(describing: snapshot?.documents.first))")
-                    DispatchQueue.main.async {
-                        self.isLoading = false
-                        self.errorMessage = "Employee number not found"
-                        self.showError = true
-                    }
-                    return
-                }
-
-               
-                let data = document.data()
-                let jobTitle = (data["jobTitle"] as? String ?? "").uppercased().trimmingCharacters(in: .whitespacesAndNewlines)
-                let role = (data["role"] as? String ?? "").lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-                print("Debug: jobTitle=\(jobTitle) role=\(role)")
-
-                let firstname = data["firstname"] as? String ?? ""
-
-                Auth.auth().signIn(withEmail: email, password: password) { result, authError in
-                    DispatchQueue.main.async {               
-                        self.isLoading = false
-                        if let authError = authError {
-                            self.errorMessage = authError.localizedDescription
+                    if let error = error as NSError? {
+                        print("Firestore getDocuments error: domain=\(error.domain) code=\(error.code) userInfo=\(error.userInfo)")
+                        DispatchQueue.main.async {
+                            self.isLoading = false
+                            self.errorMessage = error.localizedDescription
                             self.showError = true
-                            return
                         }
-                        self.currentUserId = result?.user.uid ?? ""
-                        self.currentUserFirstName = firstname
+                        return
+                    }
 
-                       
-                        switch roleString {
-                        case "admin":    self.userRole = .admin
-                        case "manager":  self.userRole = .manager
-                        case "employee": self.userRole = .employee
-                        default:         self.userRole = .loggedOut
+                    guard let document = snapshot?.documents.first,
+                          let email = document.data()["email"] as? String,
+                          let roleString = document.data()["role"] as? String else {
+                        print("Guard failed — document=\(String(describing: snapshot?.documents.first))")
+                        DispatchQueue.main.async {
+                            self.isLoading = false
+                            self.errorMessage = "Employee number not found"
+                            self.showError = true
                         }
+                        return
+                    }
 
-                        print("DEBUG: userRole set to \(self.userRole)")
+                    let data = document.data()
+                    let jobTitle = (data["jobTitle"] as? String ?? "").uppercased().trimmingCharacters(in: .whitespacesAndNewlines)
+                    let role = (data["role"] as? String ?? "").lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+                    print("Debug: jobTitle=\(jobTitle) role=\(role)")
+
+                    let firstname = data["firstname"] as? String ?? ""
+
+                    Auth.auth().signIn(withEmail: email, password: password) { result, authError in
+                        DispatchQueue.main.async {               
+                            self.isLoading = false
+                            if let authError = authError {
+                                self.errorMessage = authError.localizedDescription
+                                self.showError = true
+                                return
+                            }
+                            self.currentUserId = result?.user.uid ?? ""
+                            self.currentUserFirstName = firstname
+
+                            switch roleString {
+                            case "admin":    self.userRole = .admin
+                            case "manager":  self.userRole = .manager
+                            case "employee": self.userRole = .employee
+                            default:         self.userRole = .loggedOut
+                            }
+
+                            print("DEBUG: userRole set to \(self.userRole)")
+                        }
                     }
                 }
+            
+        }
+
+        if Auth.auth().currentUser != nil {
+            doQuery()
+        } else {
+            Auth.auth().signInAnonymously { result, error in
+                if let error = error {
+                    DispatchQueue.main.async {
+                        self.isLoading = false
+                        self.errorMessage = "Auth error: \(error.localizedDescription)"
+                        self.showError = true
+                    }
+                    return
+                }
+                doQuery()
             }
+        }
+    
     }   
 
     func signOut() {

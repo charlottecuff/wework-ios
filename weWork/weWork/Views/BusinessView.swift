@@ -115,4 +115,5 @@ struct BusinessView: View {
 
 #Preview {
     BusinessView()
+        .environmentObject(AuthenticationViewLogic())
 }

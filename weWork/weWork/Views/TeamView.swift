@@ -12,6 +12,23 @@ struct TeamView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selectedSubTab = 0
     @State private var searchText = ""
+    @State private var NI = ""
+    @State private var firstname = ""
+    @State private var address = ""
+    @State private var postcode = ""
+    @State private var emergencyContact = ""
+    @State private var phoneNumber = ""
+    @State private var bankAccountNumber = ""
+    @State private var bankSortCode = ""
+    @State private var datreOfBirth = Date()
+    @State private var startDate = Date()
+    @State private var taxCode = ""
+    @State private var passportNumber = ""
+    @State private var rightToWork: Bool = false
+    @State private var hourlyRate = ""
+    @State private var hoursPerWeek = ""
+    @State private var employeeNumber = ""
+    @State private var jobTitle = ""
 
     private var formattedDate: String {
         let formatter = DateFormatter()
@@ -85,7 +102,7 @@ struct TeamView: View {
 
             // search button
             Button {
-                // handle search
+            // handle search
             } label: {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 16, weight: .semibold))
@@ -113,12 +130,66 @@ struct TeamView: View {
     }
 
     private var hireContent: some View {
-        VStack {
-            Text("Hire")
-                .foregroundColor(.white)
-                .padding(.top, 20)
-            Spacer()
+        ScrollView {
+            VStack(spacing: 16) {
+                Text("Hire New Employee")
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, 4)
+                // Personal Information 
+                hireSection(title: "Personal Information") {
+                    WeWorkTextField(label: "First Name", placeholder: "Enter first name", text: $firstname)
+                    WeWorkSecureField(label: "National Insurance Number", placeholder: "AB 12 34 56 C", text: $NI)
+                    WeWorkTextField(label: "Passport Number", placeholder: "Enter passport number", text: $passportNumber)
+                    hireDatePicker(label: "Date of Birth", selection: $datreOfBirth)
+                    hireToggle(label: "Right to Work Verified", value: $rightToWork)
+                }
+
+                hireSection(title: "Contact Details") {
+                    WeWorkTextField(label: "Address", placeholder: "Enter address", text: $address)
+                    WeWorkTextField(label: "Postcode", placeholder: "Enter postcode", text: $postcode)
+                    WeWorkTextField(label: "Phone Number", placeholder: "Enter phone number", text: $phoneNumber, isNumber: true)
+                    WeWorkTextField(label: "Emergency Contact", placeholder: "Name and number", text: $emergencyContact)
+                }
+
+                    // Employment Details
+                    hireSection(title: "Employment Details") {
+                        WeWorkTextField(label: "Employee Number", placeholder: "Enter employee number", text: $employeeNumber)
+                        WeWorkTextField(label: "Job Title", placeholder: "Enter job title", text: $jobTitle)
+                        hireDatePicker(label: "Start Date", selection: $startDate)
+                        WeWorkTextField(label: "Hourly Rate (£)", placeholder: "0.00", text: $hourlyRate, isNumber: true)
+                        WeWorkTextField(label: "Hours Per Week", placeholder: "0", text: $hoursPerWeek, isNumber: true)
+                        WeWorkTextField(label: "Tax Code", placeholder: "Enter tax code", text: $taxCode)
+                    }
+
+                    // Bank Details
+                    hireSection(title: "Bank Details") {
+                        WeWorkSecureField(label: "Bank Account Number", placeholder: "Enter account number", text: $bankAccountNumber)
+                        WeWorkSecureField(label: "Sort Code", placeholder: "00-00-00", text: $bankSortCode)
+                    }
+
+                Button {
+                    // submit action
+                } label: {
+                    Text("Add Employee")
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 48)
+                        .background(Color(red: 44/255, green: 175/255, blue: 170/255))
+                        .foregroundColor(.white)
+                        .fontWeight(.semibold)
+                        .cornerRadius(10)
+                }
+                .padding(.top, 8)
+            }
+            .padding(24)
+            .padding(.bottom, 40)
         }
+        .padding(24)
+        .background(Color(red: 90/255, green: 155/255, blue: 122/255).opacity(0.3))
+        .cornerRadius(16)
+        .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
+        .padding(.horizontal, 24)
     }
 
     private var fireContent: some View {
@@ -130,8 +201,49 @@ struct TeamView: View {
         }
     }
 
-    private var firstName: String {
-        return "Charlotte"
+    
+
+    @ViewBuilder
+    private func hireSection<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(title)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(.white.opacity(0.7))
+                .textCase(.uppercase)
+            content()
+        }
+        .padding(16)
+        .background(Color.white.opacity(0.08))
+        .cornerRadius(12)
+    }
+
+    private func hireDatePicker(label: String, selection: Binding<Date>) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label)
+                .foregroundColor(.white)
+                .font(.subheadline)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            DatePicker("", selection: selection, displayedComponents: .date)
+                .datePickerStyle(.compact)
+                .labelsHidden()
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.white)
+                .cornerRadius(6)
+                .colorScheme(.light)
+        }
+        .frame(maxWidth: .infinity)
+    }    
+    private func hireToggle(label: String, value: Binding<Bool>) -> some View {
+        HStack {
+            Text(label)
+                .foregroundColor(.white)
+                .font(.subheadline)
+            Spacer()
+            Toggle("", isOn: value)
+                .labelsHidden()
+                .tint(Color(red: 44/255, green: 175/255, blue: 170/255))
+        }
     }
 }
 
