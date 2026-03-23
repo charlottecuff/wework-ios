@@ -17,6 +17,7 @@ import FirebaseAuth
 @MainActor
 class AuthenticationViewLogic: ObservableObject {
     @Published var userRole: UserRole = .loggedOut
+    @Published var currentUserFirstName: String = ""
     @Published var errorMessage: String = ""
     @Published var showError: Bool = false
     @Published var isLoading: Bool = false
@@ -29,7 +30,7 @@ class AuthenticationViewLogic: ObservableObject {
             db = Firestore.firestore()
         } else {
             db = nil
-            print("Firebase not configured — Firestore disabled (previews/local).")
+            print("Firebase not configured ")
         }
     }
     
@@ -50,7 +51,7 @@ class AuthenticationViewLogic: ObservableObject {
         
     }
     
-    func register(name: String, surname: String, email: String, password: String, confirmPassword: String, employeeNumber: String){
+    func register(firstname: String, surname: String, email: String, password: String, confirmPassword: String, employeeNumber: String){
         errorMessage = ""
         showError = false
         
@@ -59,7 +60,7 @@ class AuthenticationViewLogic: ObservableObject {
             showError = true
             return
         }// validating passwords match
-        guard !name.isEmpty, !surname.isEmpty, !email.isEmpty, !employeeNumber.isEmpty else {
+        guard !firstname.isEmpty, !surname.isEmpty, !email.isEmpty, !employeeNumber.isEmpty else {
             errorMessage = "Please fill in all fields"
             showError = true
             return
@@ -78,7 +79,7 @@ class AuthenticationViewLogic: ObservableObject {
         let doLookup = {
             self.lookupAndRegister(
                 db: db,
-                name: name,
+                firstname: firstname,
                 surname: surname,
                 email: email,
                 password: password,
@@ -104,7 +105,7 @@ class AuthenticationViewLogic: ObservableObject {
             }
         }
     }
-     private func lookupAndRegister(db: Firestore, name: String, surname: String, email: String, password: String, employeeNumber: String) {
+    private func lookupAndRegister(db: Firestore, firstname: String, surname: String, email: String, password: String, employeeNumber: String) {
         print("Debug: running lookup as uid=\(Auth.auth().currentUser?.uid ?? "nil")")
 
         // checking to see if employee number already exists in Firestore
@@ -159,7 +160,7 @@ class AuthenticationViewLogic: ObservableObject {
                         if let linkError = linkError as NSError? {
                             // If email already exists in Auth, fall back to createUser
                             if linkError.code == AuthErrorCode.emailAlreadyInUse.rawValue {
-                                self.createAndUpdateUser(db: db, email: email, password: password, name: name, surname: surname, document: document, data: data)
+                                self.createAndUpdateUser(db: db, email: email, password: password, name: firstname, surname: surname, document: document, data: data)
                             } else {
                                 DispatchQueue.main.async {
                                     self.isLoading = false
@@ -170,11 +171,11 @@ class AuthenticationViewLogic: ObservableObject {
                             return
                         }
                         guard let uid = result?.user.uid else { return }
-                        self.updateFirestoreDocument(db: db, document: document, data: data, uid: uid, name: name, surname: surname, email: email)
+                        self.updateFirestoreDocument(db: db, document: document, data: data, uid: uid, name: firstname, surname: surname, email: email)
                     }
                 } else {
                     // already signed in as a real user — just create account
-                    self.createAndUpdateUser(db: db, email: email, password: password, name: name, surname: surname, document: document, data: data)
+                    self.createAndUpdateUser(db: db, email: email, password: password, name: firstname, surname: surname, document: document, data: data)
                 }
             }
     }
@@ -192,7 +193,6 @@ class AuthenticationViewLogic: ObservableObject {
             self.updateFirestoreDocument(db: db, document: document, data: data, uid: uid, name: name, surname: surname, email: email)
         }
     }
-
     private func updateFirestoreDocument(db: Firestore, document: QueryDocumentSnapshot, data: [String: Any], uid: String, name: String, surname: String, email: String) {
         var updateData: [String: Any] = [
             "email": email,
@@ -234,21 +234,16 @@ class AuthenticationViewLogic: ObservableObject {
             showError = true
             return
         }
-
-        // debug logging
-        // before querying
-        print("Debug: db=\(db != nil ? "present" : "nil")")
-        if let current = Auth.auth().currentUser {
-            print("Debug: currentUser uid=\(current.uid) email=\(current.email ?? "nil") isAnonymous=\(current.isAnonymous)")
-        } else {
-            print("Debug: currentUser = nil (not signed in)")
-        }
-
+        // printing to debug console...
+        print("Attempting sign in with employeeNumber: '\(employeeNumber)'")
         db.collection("userAcc")
             .whereField("employeeNumber", isEqualTo: employeeNumber)
             .getDocuments { snapshot, error in
+            print("snapshot documents count: \(snapshot?.documents.count ?? -1)")
+            snapshot?.documents.forEach { doc in
+                print("found doc id=\(doc.documentID) data=\(doc.data())")
+            }
                 if let error = error as NSError? {
-                    // detailed log for Xcode console
                     print("Firestore getDocuments error: domain=\(error.domain) code=\(error.code) userInfo=\(error.userInfo)")
                     DispatchQueue.main.async {
                         self.isLoading = false
@@ -258,24 +253,29 @@ class AuthenticationViewLogic: ObservableObject {
                     return
                 }
 
-                print("Firestore snapshot documents count:", snapshot?.documents.count ?? 0)
-                if let docs = snapshot?.documents {
-                    for doc in docs {
-                        print("doc id: \(doc.documentID) data: \(doc.data())")
-                    }
-                }
+                
                 guard let document = snapshot?.documents.first,
                       let email = document.data()["email"] as? String,
                       let roleString = document.data()["role"] as? String else {
+                    print("Guard failed — document=\(String(describing: snapshot?.documents.first))")
                     DispatchQueue.main.async {
+                        self.isLoading = false
                         self.errorMessage = "Employee number not found"
                         self.showError = true
-                        self.isLoading = false
                     }
                     return
                 }
+
+               
+                let data = document.data()
+                let jobTitle = (data["jobTitle"] as? String ?? "").uppercased().trimmingCharacters(in: .whitespacesAndNewlines)
+                let role = (data["role"] as? String ?? "").lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+                print("Debug: jobTitle=\(jobTitle) role=\(role)")
+
+                let firstname = data["firstname"] as? String ?? ""
+
                 Auth.auth().signIn(withEmail: email, password: password) { result, authError in
-                    DispatchQueue.main.async {
+                    DispatchQueue.main.async {               
                         self.isLoading = false
                         if let authError = authError {
                             self.errorMessage = authError.localizedDescription
@@ -283,18 +283,22 @@ class AuthenticationViewLogic: ObservableObject {
                             return
                         }
                         self.currentUserId = result?.user.uid ?? ""
+                        self.currentUserFirstName = firstname
+
+                       
                         switch roleString {
                         case "admin":    self.userRole = .admin
                         case "manager":  self.userRole = .manager
                         case "employee": self.userRole = .employee
                         default:         self.userRole = .loggedOut
                         }
+
+                        print("DEBUG: userRole set to \(self.userRole)")
                     }
                 }
-            } 
+            }
     }   
 
-  
     func signOut() {
         do {
             try Auth.auth().signOut()
@@ -308,4 +312,4 @@ class AuthenticationViewLogic: ObservableObject {
         }
     }
 
-} 
+}

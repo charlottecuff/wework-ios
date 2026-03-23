@@ -16,10 +16,9 @@ struct MainTabView: View {
             // tab content — fills full screen including behind tab bar
             Group {
                 switch selectedTab {
-                case 0: TeamView()
-                case 1: RotaView()
-                case 2: ShiftView()
-                case 3: ChatsView()
+                case 0: RotaView()
+                case 1: ShiftView()
+                case 2: ChatsView()
                 default: RotaView()
                 }
             }
@@ -62,7 +61,7 @@ struct MainTabView: View {
         .ignoresSafeArea()
     }
 
-    private let tabs = ["Team", "Rota", "Shift", "Chats"]
+    private let tabs = [ "Rota", "Shift", "Chats"]
 }
 
 #Preview {

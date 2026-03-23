@@ -1,14 +1,14 @@
 import SwiftUI
 
 struct RegisterView: View {
-    @State private var name = ""
+    @State private var firstname = ""
     @State private var surname = ""
     @State private var email = ""
     @State private var password = ""
     @State private var confirmPassword = ""
     @State private var employeeNumber = ""
     @Environment(\.dismiss) private var dismiss
-     @EnvironmentObject var authenticationViewLogic: AuthenticationViewLogic
+     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
     
     let backgroundGradient = LinearGradient(
         colors: [
@@ -39,7 +39,7 @@ struct RegisterView: View {
                         //.padding(.bottom, 10)
 
                     VStack(spacing: 14) { 
-                        WeWorkTextField(label: "Name",               placeholder: "name",            text: $name)
+                        WeWorkTextField(label: "Firstname",               placeholder: "firstname",            text: $firstname)
                         WeWorkTextField(label: "Surname",            placeholder: "surname",         text: $surname)
                         WeWorkTextField(label: "Email",              placeholder: "email",           text: $email,          isEmail: true)
                       
@@ -49,8 +49,8 @@ struct RegisterView: View {
                         
                         WeWorkTextField(label: "Employee Number",    placeholder: "employee number", text: $employeeNumber, isNumber: true)
 
-                        if authenticationViewLogic.showError {
-                            Text(authenticationViewLogic.errorMessage)
+                        if authViewLogic.showError {
+                            Text(authViewLogic.errorMessage)
                                 .foregroundColor(.red)
                                 .font(.caption)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -59,7 +59,7 @@ struct RegisterView: View {
                         Spacer().frame(height: 8)
 
                        //  show loading spinner or button UI extra
-                        if authenticationViewLogic.isLoading {
+                        if authViewLogic.isLoading {
                             ProgressView()
                                 .tint(.white)
                         } else {
@@ -84,88 +84,27 @@ struct RegisterView: View {
             }
         }
         .navigationBarHidden(true)
+         .navigationDestination(isPresented: .constant(authViewLogic.userRole == .manager || authViewLogic.userRole == .admin)) {
+            MainTabManagerView()
+                .environmentObject(authViewLogic)
+                .navigationBarHidden(true)
+        }
+        .navigationDestination(isPresented: .constant(authViewLogic.userRole == .employee)) {
+            MainTabView()
+                .environmentObject(authViewLogic)
+                .navigationBarHidden(true)
+        }
     }
 
     private func register() {
-        authenticationViewLogic.register(
-            name: name,
+        authViewLogic.register(
+            firstname: firstname,
             surname: surname,
             email: email,
             password: password,
             confirmPassword: confirmPassword,
             employeeNumber: employeeNumber
         )
-        
-    }
-}
-
-// Reusable text field component
-struct WeWorkTextField: View {
-    let label: String
-    let placeholder: String
-    @Binding var text: String
-    var isEmail = false
-    var isNumber = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(label)
-                .foregroundColor(.white)
-                .font(.subheadline)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            ZStack(alignment: .leading) {
-                if text.isEmpty {
-                    Text(placeholder)
-                        .foregroundColor(.gray)
-                        .padding(.leading, 16)
-                }
-                TextField("", text: $text)
-                    .padding(12)
-                    .foregroundColor(.black)           
-                       .keyboardType(isEmail ? .emailAddress : isNumber ? .asciiCapable :              .default)
-                    .autocapitalization(.none)
-                    .disableAutocorrection(true)
-            }
-            .frame(maxWidth: .infinity)
-            .background(Color.white)
-            .cornerRadius(6)
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
-// Reusable secure field component
-struct WeWorkSecureField: View {
-    let label: String
-    let placeholder: String
-    @Binding var text: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(label)
-                .foregroundColor(.white)
-                .font(.subheadline)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            ZStack(alignment: .leading) {
-                if text.isEmpty {
-                    Text(placeholder)
-                        .foregroundColor(.gray)
-                        .padding(.leading, 16)
-                }
-                SecureField("", text: $text)
-                    .padding(12)
-                    .foregroundColor(.black)           
-                    .textContentType(.password)
-                    .autocapitalization(.none)
-                    .disableAutocorrection(true)
-            }
-            .frame(maxWidth: .infinity)
-            .background(Color.white)
-            .cornerRadius(6)
-        }
-        .frame(maxWidth: .infinity)
     }
 }
 

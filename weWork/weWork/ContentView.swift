@@ -23,10 +23,15 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             switch authViewLogic.userRole {
-            case .admin, .manager, .employee:
+            case .employee:
                 MainTabView()
+                    .environmentObject(authViewLogic)
+            case .admin, .manager:
+                MainTabManagerView()
+                    .environmentObject(authViewLogic)
             case .loggedOut:
                 LogoutView()
+                    .environmentObject(authViewLogic)
             }
         }
         .environmentObject(authViewLogic)

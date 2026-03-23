@@ -84,7 +84,7 @@ struct RotaView: View {
             }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 20)
+        .padding(.top, 40)
         .padding(.bottom, 20)
     }
     // get first name from Firestore user data

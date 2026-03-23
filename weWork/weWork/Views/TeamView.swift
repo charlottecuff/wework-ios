@@ -9,6 +9,9 @@ import UIKit
 
 struct TeamView: View {
     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
+    @Environment(\.dismiss) private var dismiss
+    @State private var selectedSubTab = 0
+    @State private var searchText = ""
 
     private var formattedDate: String {
         let formatter = DateFormatter()
@@ -34,88 +37,97 @@ struct TeamView: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                // top bar
-                topBar
-                    .background(
-                        Color(red: 44/255, green: 93/255, blue: 125/255)
-                            .ignoresSafeArea(edges: .top)
-                    )
+                WeWorkTopbar(showBackButton: false, notificationCount: 2)
+                    .environmentObject(authViewLogic)
 
-                Spacer()
+                subTabBar
+                    .padding(.horizontal, 20)
+                    .padding(.top, 20)
 
-                // action buttons card
-                actionButtons
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 100) // clear tab bar
-
-            }
-        }
-    }
-
-    // MARK: - Top Bar
-    private var topBar: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(formattedDate)
-                        .font(.system(size: 13, weight: .regular))
-                        .foregroundColor(.white.opacity(0.8))
-
-                    Text("Good Morning, \(firstName)")
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundColor(.white)
-                }
-
-                Spacer()
-
-                ZStack(alignment: .topTrailing) {
-                    Button {
-                        // handle menu tap
-                    } label: {
-                        Image(systemName: "line.3.horizontal")
-                            .font(.system(size: 20, weight: .semibold))
-                            .foregroundColor(.white)
-                            .padding(10)
+                Group {
+                    switch selectedSubTab {
+                    case 0: teamContent
+                    case 1: hireContent
+                    case 2: fireContent
+                    default: teamContent
                     }
-
-                    Text("5")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundColor(.white)
-                        .frame(width: 18, height: 18)
-                        .background(Color.red)
-                        .clipShape(Circle())
-                        .offset(x: 4, y: -4)
                 }
+
+                Spacer()
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 40)
-        .padding(.bottom, 20)
+        .navigationBarHidden(true) // hide default nav bar 
     }
 
-    // MARK: - Action Buttons Card
-    private var actionButtons: some View {
-        VStack(spacing: 12) {
-            TeamActionButton(title: "My Team") {
-                // navigate to My Team
+    
+
+    //  Sub Tab Bar
+    private var subTabBar: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(["Team", "Hire", "Fire"].enumerated()), id: \.offset) { index, title in
+                Button {
+                    selectedSubTab = index
+                } label: {
+                    Text(title)
+                        .font(.system(size: 14, weight: selectedSubTab == index ? .semibold : .regular))
+                        .foregroundColor(selectedSubTab == index ? Color(red: 44/255, green: 175/255, blue: 170/255) : Color.black.opacity(0.6))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(
+                            selectedSubTab == index
+                            ? Color.white.opacity(0.9)
+                            : Color.clear
+                        )
+                        .clipShape(Capsule())
+                        .padding(.horizontal, selectedSubTab == index ? 2 : 0)
+                }
             }
-            TeamActionButton(title: "Edit Rotas") {
-                // navigate to Edit Rotas
-            }
-            TeamActionButton(title: "View Rota") {
-                // navigate to View Rota
-            }
-            TeamActionButton(title: "Sales Report") {
-                // navigate to Sales Report
+
+            // search button
+            Button {
+                // handle search
+            } label: {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(.black.opacity(0.6))
+                    .frame(width: 44, height: 44)
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(24)
-        .background(Color(red: 90/255, green: 155/255, blue: 122/255).opacity(0.3))
-        .cornerRadius(16)
-        .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
-        .padding(.horizontal, 5)
-        .padding(.bottom, -10)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 6)
+        .background(
+            Capsule()
+                .fill(Color(UIColor.systemGray5).opacity(0.95))
+                .shadow(color: .black.opacity(0.15), radius: 10, x: 0, y: 4)
+        )
+    }
+
+    //  - Sub Tab Content
+    private var teamContent: some View {
+        VStack {
+            Text("Team Members")
+                .foregroundColor(.white)
+                .padding(.top, 20)
+            Spacer()
+        }
+    }
+
+    private var hireContent: some View {
+        VStack {
+            Text("Hire")
+                .foregroundColor(.white)
+                .padding(.top, 20)
+            Spacer()
+        }
+    }
+
+    private var fireContent: some View {
+        VStack {
+            Text("Fire")
+                .foregroundColor(.white)
+                .padding(.top, 20)
+            Spacer()
+        }
     }
 
     private var firstName: String {
@@ -123,27 +135,9 @@ struct TeamView: View {
     }
 }
 
-// MARK: - Reusable Action Button
-struct TeamActionButton: View {
-    let title: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundColor(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
-                .background(
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(Color(red: 44/255, green: 175/255, blue: 170/255).opacity(0.85))
-                )
-        }
-    }
-}
-
 #Preview {
-    TeamView()
-        .environmentObject(AuthenticationViewLogic())
+    NavigationStack {
+        TeamView()
+            .environmentObject(AuthenticationViewLogic())
+    }
 }
