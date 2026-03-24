@@ -44,7 +44,7 @@ struct RegisterView: View {
                         WeWorkTextField(label: "Email",              placeholder: "email",           text: $email,          isEmail: true)
                         WeWorkSecureField(label: "Password", placeholder: "password",        text: $password)
                         WeWorkSecureField(label: "Confirm Password", placeholder: "password",        text: $confirmPassword)
-                        WeWorkTextField(label: "Employee Number",    placeholder: "employee number", text: $employeeNumber, isNumber: true)
+                        WeWorkTextField(label: "Employee Number",    placeholder: "employee number", text: $employeeNumber)
 
                         if authViewLogic.showError {
                             Text(authViewLogic.errorMessage)

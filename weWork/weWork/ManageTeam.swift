@@ -6,8 +6,9 @@
 //
 
 import Foundation
-import FirebaseFirestore
+import Combine
 import CryptoKit
+@preconcurrency import FirebaseFirestore
 
 struct Employee: Identifiable {
     let id: String           // Firestore document ID
@@ -35,6 +36,7 @@ struct Employee: Identifiable {
         self.phoneNumber    = data["phoneNumber"]    as? String ?? ""
         self.address        = data["address"]        as? String ?? ""
         self.postcode       = data["postcode"]       as? String ?? ""
+        self.companyName    = data["companyName"]    as? String ?? ""
         self.isTerminated   = data["terminated"]     as? Bool   ?? false
         if let ts = data["startDate"] as? Timestamp {
             self.startDate = ts.dateValue()
@@ -99,6 +101,7 @@ class ManageTeam: ObservableObject {
         employeeNumber: String,
         firstname: String,
         surname: String,
+        dateOfBirth: Date,
         jobTitle: String,
         role: String,
         email: String,
@@ -122,6 +125,7 @@ class ManageTeam: ObservableObject {
             "employeeNumber":   employeeNumber,
             "firstname":        firstname,
             "surname":          surname,
+            "dateOfBirth":      Timestamp(date: dateOfBirth),
             "jobTitle":         jobTitle,
             "role":             role,
             "email":            email,
@@ -141,15 +145,39 @@ class ManageTeam: ObservableObject {
             "terminated":       false,
             "createdAt":        FieldValue.serverTimestamp()
         ]
-        db.collection("employeID").addDocument(data: data) { error in
-            self.isLoading = false
+        // Skeleton record so the hired employee can register via the Register screen
+        let userAccSkeleton: [String: Any] = [
+            "employeeNumber": employeeNumber,
+            "role":           role,
+            "jobTitle":       jobTitle,
+            "firstname":      "",
+            "name":           "",
+            "surname":        "",
+            "email":          "",
+            "uid":            "",
+            "createdAt":      FieldValue.serverTimestamp()
+        ]
+
+        db.collection("employeID").addDocument(data: data) { [weak self] error in
+            guard let self = self else { return }
             if let error = error {
-                self.errorMessage = error.localizedDescription
+                self.isLoading = false
+                self.errorMessage = "Failed to save employee record: \(error.localizedDescription)"
                 self.showError = true
                 completion(false)
-            } else {
-                self.fetchAllEmployees()
-                completion(true)
+                return
+            }
+            // Write the userAcc skeleton so the employee can register later
+            self.db.collection("userAcc").addDocument(data: userAccSkeleton) { accError in
+                self.isLoading = false
+                if let accError = accError {
+                    self.errorMessage = "Employee saved but account setup failed: \(accError.localizedDescription)"
+                    self.showError = true
+                    completion(false)
+                } else {
+                    self.fetchAllEmployees()
+                    completion(true)
+                }
             }
         }
     }

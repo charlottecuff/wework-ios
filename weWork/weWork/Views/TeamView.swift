@@ -14,9 +14,13 @@ struct TeamView: View {
     @State private var searchText = ""
     @State private var NI = ""
     @State private var firstname = ""
+    @State private var surname = ""
     @State private var address = ""
+    @State private var email = ""
+    @State private var role = ""
     @State private var postcode = ""
-    @State private var emergencyContact = ""
+    @State private var emergencyContactName = ""
+    @State private var emergencyContactNumber = ""
     @State private var phoneNumber = ""
     @State private var bankAccountNumber = ""
     @State private var bankSortCode = ""
@@ -73,7 +77,12 @@ struct TeamView: View {
                 Spacer()
             }
         }
-        .navigationBarHidden(true) // hide default nav bar 
+        .navigationBarHidden(true) // hide default nav bar
+        .alert("Error", isPresented: $manageTeam.showError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(manageTeam.errorMessage)
+        }
     }
 
     
@@ -87,7 +96,7 @@ struct TeamView: View {
                 } label: {
                     Text(title)
                         .font(.system(size: 14, weight: selectedSubTab == index ? .semibold : .regular))
-                        .foregroundColor(selectedSubTab == index ? Color(red: 44/255, green: 175/255, blue: 170/255) : Color.black.opacity(0.6))
+                        .foregroundColor(selectedSubTab == index ? Color(red: 44/255, green: 175/255, blue: 170/255) : Color.white.opacity(0.6))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .background(
@@ -106,7 +115,7 @@ struct TeamView: View {
             } label: {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(.black.opacity(0.6))
+                    .foregroundColor(.white.opacity(0.6))
                     .frame(width: 44, height: 44)
             }
         }
@@ -114,7 +123,7 @@ struct TeamView: View {
         .padding(.vertical, 6)
         .background(
             Capsule()
-                .fill(Color(UIColor.systemGray5).opacity(0.95))
+                .fill(Color(red: 4/255, green: 55/255, blue: 93/255).opacity(0.95))
                 .shadow(color: .black.opacity(0.15), radius: 10, x: 0, y: 4)
         )
     }
@@ -140,7 +149,9 @@ struct TeamView: View {
                 // Personal Information 
                 hireSection(title: "Personal Information") {
                     WeWorkTextField(label: "First Name", placeholder: "Enter first name", text: $firstname)
-                    WeWorkSecureField(label: "National Insurance Number", placeholder: "AB 12 34 56 C", text: $NI)
+                    WeWorkTextField(label: "Surname", placeholder: "Enter surname", text: $surname)
+                    WeWorkTextField(label: "Email", placeholder: "Enter email", text: $email, isEmail: true)
+                    WeWorkTextField(label: "National Insurance Number", placeholder: "AB 12 34 56 C", text: $NI)
                     WeWorkTextField(label: "Passport Number", placeholder: "Enter passport number", text: $passportNumber)
                     hireDatePicker(label: "Date of Birth", selection: $datreOfBirth)
                     hireToggle(label: "Right to Work Verified", value: $rightToWork)
@@ -149,8 +160,8 @@ struct TeamView: View {
                 hireSection(title: "Contact Details") {
                     WeWorkTextField(label: "Address", placeholder: "Enter address", text: $address)
                     WeWorkTextField(label: "Postcode", placeholder: "Enter postcode", text: $postcode)
-                    WeWorkTextField(label: "Phone Number", placeholder: "Enter phone number", text: $phoneNumber, isNumber: true)
-                    WeWorkTextField(label: "Emergency Contact", placeholder: "Name and number", text: $emergencyContact)
+                    WeWorkTextField(label: "Emergency Contact Name", placeholder: "Enter name", text: $emergencyContactName)
+                    WeWorkTextField(label: "Emergency Contact Number", placeholder: "Enter number", text: $emergencyContactNumber, isNumber: true)
                 }
 
                     // Employment Details
@@ -170,7 +181,40 @@ struct TeamView: View {
                     }
 
                 Button {
-                    // submit action
+                     manageTeam.hireEmployee(
+                    employeeNumber:   employeeNumber,
+                    firstname:        firstname,
+                    surname:          surname,
+                    dateOfBirth:      datreOfBirth,
+                    jobTitle:         jobTitle,
+                    role:             role,
+                    email:            email,           
+                    phoneNumber:      phoneNumber,
+                    address:          address,
+                    postcode:         postcode,
+                    emergencyContact: "\(emergencyContactName) - \(emergencyContactNumber)",
+                    startDate:        startDate,
+                    hourlyRate:       hourlyRate,
+                    hoursPerWeek:     hoursPerWeek,
+                    taxCode:          taxCode,
+                    passportNumber:   passportNumber,
+                    NI:               NI,
+                    bankAccountNumber: bankAccountNumber,
+                    bankSortCode:     bankSortCode,
+                    rightToWork:      rightToWork
+                ) { success in
+                    if success {
+            // clear the form
+            firstname = ""; employeeNumber = ""; jobTitle = ""
+            phoneNumber = ""; address = ""; postcode = ""
+            emergencyContactName = ""; emergencyContactNumber = ""
+            hourlyRate = ""; hoursPerWeek = ""; taxCode = ""
+            passportNumber = ""; NI = ""; bankAccountNumber = ""; bankSortCode = ""
+            rightToWork = false
+            startDate = Date(); datreOfBirth = Date()
+            selectedSubTab = 0  // go back to Team tab
+        }
+    }
                 } label: {
                     Text("Add Employee")
                         .frame(maxWidth: .infinity)
@@ -201,7 +245,7 @@ struct TeamView: View {
         }
     }
 
-    
+    @StateObject private var manageTeam = ManageTeam()
 
     @ViewBuilder
     private func hireSection<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {

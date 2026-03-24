@@ -10,6 +10,7 @@ import UIKit
 
 struct BusinessView: View {
     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
+    @State private var showTeam = false
 
     private var formattedDate: String {
         let formatter = DateFormatter()
@@ -33,69 +34,38 @@ struct BusinessView: View {
                 .resizable(resizingMode: .tile)
                 .blendMode(.screen)
                 .ignoresSafeArea()
-
+            
             VStack(spacing: 0) {
                 // top bar
-                 WeWorkTopbar(showBackButton: false, notificationCount: 2)
+                WeWorkTopbar(showBackButton: false, notificationCount: 2)
                     .environmentObject(authViewLogic)
-
-
+                
+                
                 Spacer()
-
+                
                 // action buttons card
                 actionButtons
                     .padding(.horizontal, 24)
                     .padding(.bottom, 100) // clear tab bar
-
+                
+            }
+        }
+        .sheet(isPresented: $showTeam) {              
+            NavigationStack {
+                TeamView()
+                    .environmentObject(authViewLogic)
             }
         }
     }
 
-    //  - Top Bar
-    private var topBar: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(formattedDate)
-                        .font(.system(size: 13, weight: .regular))
-                        .foregroundColor(.white.opacity(0.8))
-
-                    Text("Welcome Back, \(firstName)")
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundColor(.white)
-                }
-
-                Spacer()
-
-                ZStack(alignment: .topTrailing) {
-                    Button {
-                        // handle menu tap
-                    } label: {
-                        Image(systemName: "line.3.horizontal")
-                            .font(.system(size: 20, weight: .semibold))
-                            .foregroundColor(.white)
-                            .padding(10)
-                    }
-
-                    Text("5")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundColor(.white)
-                        .frame(width: 18, height: 18)
-                        .background(Color.red)
-                        .clipShape(Circle())
-                        .offset(x: 4, y: -4)
-                }
-            }
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 40)
-        .padding(.bottom, 20)
-    }
-
+    
+  
     // Action Buttons Card
     private var actionButtons: some View {
         VStack(spacing: 12) {
-            WeWorkActionButton(title: "Team Members") { }
+            WeWorkActionButton(title: "Team Members") { 
+                showTeam = true
+            }
             WeWorkActionButton(title: "Rotas") { }
             WeWorkActionButton(title: "Sales Report") { }
         }
