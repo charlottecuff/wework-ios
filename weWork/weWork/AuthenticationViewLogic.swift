@@ -22,7 +22,8 @@ class AuthenticationViewLogic: ObservableObject {
     @Published var showError: Bool = false
     @Published var isLoading: Bool = false
     @Published var currentUserId: String = ""
-    
+    @Published var currentCompanyId: String = ""
+
     private var db: Firestore?
     init() {
         // Only create Firestore if GoogleService-Info.plist (and therefore Firebase) is present.
@@ -51,7 +52,7 @@ class AuthenticationViewLogic: ObservableObject {
         
     }
     
-    func register(firstname: String, surname: String, email: String, password: String, confirmPassword: String, employeeNumber: String){
+    func register(firstname: String, surname: String, email: String, password: String, companyCode: String, confirmPassword: String, employeeNumber: String){
         errorMessage = ""
         showError = false
         
@@ -59,8 +60,8 @@ class AuthenticationViewLogic: ObservableObject {
             errorMessage = "Passwords do not match"
             showError = true
             return
-        }// validating passwords match
-        guard !firstname.isEmpty, !surname.isEmpty, !email.isEmpty, !employeeNumber.isEmpty else {
+        }
+        guard !firstname.isEmpty, !surname.isEmpty, !email.isEmpty, !employeeNumber.isEmpty, !companyCode.isEmpty else {
             errorMessage = "Please fill in all fields"
             showError = true
             return
@@ -71,7 +72,7 @@ class AuthenticationViewLogic: ObservableObject {
             showError = true
             return
         }
-        
+
         isLoading = true
 // sign in anonymously so Firestore rules allow the read
         // (rules require request.auth != null)
@@ -83,7 +84,8 @@ class AuthenticationViewLogic: ObservableObject {
                 surname: surname,
                 email: email,
                 password: password,
-                employeeNumber: employeeNumber
+                employeeNumber: employeeNumber,
+                companyCode: companyCode
             )
         }
 
@@ -105,11 +107,11 @@ class AuthenticationViewLogic: ObservableObject {
             }
         }
     }
-    private func lookupAndRegister(db: Firestore, firstname: String, surname: String, email: String, password: String, employeeNumber: String) {
+
+    private func lookupAndRegister(db: Firestore, firstname: String, surname: String, email: String, password: String, employeeNumber: String, companyCode: String) {
         print("Debug: running lookup as uid=\(Auth.auth().currentUser?.uid ?? "nil")")
 
-        // checking to see if employee number already exists in Firestore
-        db.collection("userAcc")
+        db.collection("companies").document(companyCode).collection("userAcc")
             .whereField("employeeNumber", isEqualTo: employeeNumber)
             .getDocuments { snapshot, error in
                 if let error = error as NSError? {
@@ -129,7 +131,7 @@ class AuthenticationViewLogic: ObservableObject {
                     }
                     return
                 }
-                
+
                 let data = document.data()
                 // fields that must be empty/nil for a first-time registration
                 let fieldsToCheck = ["email", "name", "surname", "uid"]
@@ -140,7 +142,7 @@ class AuthenticationViewLogic: ObservableObject {
                     }
                     return data[key] == nil
                 }
-                
+
                 guard isFirstTime else {
                     DispatchQueue.main.async {
                         self.isLoading = false
@@ -154,13 +156,13 @@ class AuthenticationViewLogic: ObservableObject {
                 // This upgrades the anonymous account rather than creating a new one
                 let credential = EmailAuthProvider.credential(withEmail: email, password: password)
 
-               if let anonymousUser = Auth.auth().currentUser, anonymousUser.isAnonymous {
-                    // link anonymous session → real email/password account
+                if let anonymousUser = Auth.auth().currentUser, anonymousUser.isAnonymous {
+                    //link the anonymous user to the new credentials. If the email is already in use, create a new account instead
                     anonymousUser.link(with: credential) { result, linkError in
                         if let linkError = linkError as NSError? {
                             // If email already exists in Auth, fall back to createUser
                             if linkError.code == AuthErrorCode.emailAlreadyInUse.rawValue {
-                                self.createAndUpdateUser(db: db, email: email, password: password, name: firstname, surname: surname, document: document, data: data)
+                                self.createAndUpdateUser(db: db, email: email, password: password, name: firstname, surname: surname, document: document, data: data, companyCode: companyCode)
                             } else {
                                 DispatchQueue.main.async {
                                     self.isLoading = false
@@ -171,15 +173,15 @@ class AuthenticationViewLogic: ObservableObject {
                             return
                         }
                         guard let uid = result?.user.uid else { return }
-                        self.updateFirestoreDocument(db: db, document: document, data: data, uid: uid, name: firstname, surname: surname, email: email)
+                        self.updateFirestoreDocument(db: db, document: document, data: data, uid: uid, name: firstname, surname: surname, email: email, companyCode: companyCode)
                     }
                 } else {
-                    // already signed in as a real user — just create account
-                    self.createAndUpdateUser(db: db, email: email, password: password, name: firstname, surname: surname, document: document, data: data)
+                    self.createAndUpdateUser(db: db, email: email, password: password, name: firstname, surname: surname, document: document, data: data, companyCode: companyCode)
                 }
             }
     }
-    private func createAndUpdateUser(db: Firestore, email: String, password: String, name: String, surname: String, document: QueryDocumentSnapshot, data: [String: Any]) {
+
+    private func createAndUpdateUser(db: Firestore, email: String, password: String, name: String, surname: String, document: QueryDocumentSnapshot, data: [String: Any], companyCode: String) {
         Auth.auth().createUser(withEmail: email, password: password) { result, error in
             if let error = error {
                 DispatchQueue.main.async {
@@ -190,10 +192,11 @@ class AuthenticationViewLogic: ObservableObject {
                 return
             }
             guard let uid = result?.user.uid else { return }
-            self.updateFirestoreDocument(db: db, document: document, data: data, uid: uid, name: name, surname: surname, email: email)
+            self.updateFirestoreDocument(db: db, document: document, data: data, uid: uid, name: name, surname: surname, email: email, companyCode: companyCode)
         }
     }
-    private func updateFirestoreDocument(db: Firestore, document: QueryDocumentSnapshot, data: [String: Any], uid: String, name: String, surname: String, email: String) {
+
+    private func updateFirestoreDocument(db: Firestore, document: QueryDocumentSnapshot, data: [String: Any], uid: String, name: String, surname: String, email: String, companyCode: String) {
         var updateData: [String: Any] = [
             "email": email,
             "name": name,
@@ -205,7 +208,8 @@ class AuthenticationViewLogic: ObservableObject {
             updateData["role"] = role
         }
 
-        db.collection("userAcc").document(document.documentID).updateData(updateData) { error in
+        db.collection("companies").document(companyCode).collection("userAcc")
+            .document(document.documentID).updateData(updateData) { error in
             DispatchQueue.main.async {
                 self.isLoading = false
                 if let error = error {
@@ -214,6 +218,7 @@ class AuthenticationViewLogic: ObservableObject {
                     return
                 }
                 self.currentUserId = uid
+                self.currentCompanyId = companyCode
                 switch updateData["role"] as? String {
                 case "admin":    self.userRole = .admin
                 case "manager":  self.userRole = .manager
@@ -222,7 +227,7 @@ class AuthenticationViewLogic: ObservableObject {
             }
         }
     }
-    
+
     func signIn(employeeNumber: String, password: String) {
         errorMessage = ""
         showError = false
@@ -237,7 +242,7 @@ class AuthenticationViewLogic: ObservableObject {
 
         let doQuery = {
             print("Attempting sign in with employeeNumber: '\(employeeNumber)'")
-            db.collection("userAcc")
+            db.collectionGroup("userAcc")
                 .whereField("employeeNumber", isEqualTo: employeeNumber)
                 .getDocuments { snapshot, error in
                     print("snapshot documents count: \(snapshot?.documents.count ?? -1)")
@@ -266,6 +271,10 @@ class AuthenticationViewLogic: ObservableObject {
                         return
                     }
 
+                    // Extract companyId from the document path: companies/{companyId}/userAcc/{docId}
+                    let pathComponents = document.reference.path.components(separatedBy: "/")
+                    let companyId = pathComponents.count >= 2 ? pathComponents[1] : ""
+
                     let data = document.data()
                     let jobTitle = (data["jobTitle"] as? String ?? "").uppercased().trimmingCharacters(in: .whitespacesAndNewlines)
                     let role = (data["role"] as? String ?? "").lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
@@ -274,7 +283,7 @@ class AuthenticationViewLogic: ObservableObject {
                     let firstname = data["firstname"] as? String ?? ""
 
                     Auth.auth().signIn(withEmail: email, password: password) { result, authError in
-                        DispatchQueue.main.async {               
+                        DispatchQueue.main.async {
                             self.isLoading = false
                             if let authError = authError {
                                 self.errorMessage = authError.localizedDescription
@@ -282,6 +291,7 @@ class AuthenticationViewLogic: ObservableObject {
                                 return
                             }
                             self.currentUserId = result?.user.uid ?? ""
+                            self.currentCompanyId = companyId
                             self.currentUserFirstName = firstname
 
                             switch roleString {
@@ -295,7 +305,6 @@ class AuthenticationViewLogic: ObservableObject {
                         }
                     }
                 }
-            
         }
 
         if Auth.auth().currentUser != nil {
@@ -313,14 +322,14 @@ class AuthenticationViewLogic: ObservableObject {
                 doQuery()
             }
         }
-    
-    }   
+    }
 
     func signOut() {
         do {
             try Auth.auth().signOut()
             userRole = .loggedOut
             currentUserId = ""
+            currentCompanyId = ""
             errorMessage = ""
             showError = false
         } catch {
@@ -328,5 +337,4 @@ class AuthenticationViewLogic: ObservableObject {
             showError = true
         }
     }
-
 }

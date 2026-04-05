@@ -5,6 +5,8 @@ struct SignInView: View {
     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
     @State private var employeeNumber = ""
     @State private var password = ""
+
+
     let backgroundGradient = LinearGradient(
             colors: [
                 Color(red: 4/255, green: 55/255, blue: 93/255), // dark blue top
@@ -39,6 +41,8 @@ struct SignInView: View {
                             label: "Password",
                             placeholder: "password",
                             text: $password)
+                       
+                          
                             // error message
                         if authViewLogic.showError {
                             Text(authViewLogic.errorMessage)
@@ -116,7 +120,8 @@ struct SignInView: View {
     private func signIn() {
         authViewLogic.signIn(
             employeeNumber: employeeNumber,
-            password: password
+            password: password,
+            
         )
     }
 }

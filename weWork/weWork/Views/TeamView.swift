@@ -140,12 +140,12 @@ struct TeamView: View {
 
     private var hireContent: some View {
         ScrollView {
-            VStack(spacing: 16) {
-                Text("Hire New Employee")
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.bottom, 4)
+//            VStack(spacing: 16) {
+//                    Text("Hire New Employee")
+//                    .font(.system(size: 22, weight: .bold))
+//                    .foregroundColor(.white)
+//                    .frame(maxWidth: .infinity, alignment: .leading)
+//                    .padding(.bottom, 4)
                 // Personal Information 
                 hireSection(title: "Personal Information") {
                     WeWorkTextField(label: "First Name", placeholder: "Enter first name", text: $firstname)
@@ -228,12 +228,12 @@ struct TeamView: View {
             }
             .padding(24)
             .padding(.bottom, 40)
-        }
-        .padding(24)
-        .background(Color(red: 90/255, green: 155/255, blue: 122/255).opacity(0.3))
-        .cornerRadius(16)
-        .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
-        .padding(.horizontal, 24)
+//        }
+//        .padding(24)
+//        .background(Color(red: 90/255, green: 155/255, blue: 122/255).opacity(0.3))
+//        .cornerRadius(16)
+//        .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
+//        .padding(.horizontal, 24)
     }
 
     private var fireContent: some View {
@@ -257,7 +257,7 @@ struct TeamView: View {
             content()
         }
         .padding(16)
-        .background(Color.white.opacity(0.08))
+        .background(Color(red: 4/255, green: 55/255, blue: 93/255).opacity(0.70))
         .cornerRadius(12)
     }
 

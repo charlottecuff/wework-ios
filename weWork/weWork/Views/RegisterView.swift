@@ -7,9 +7,10 @@ struct RegisterView: View {
     @State private var password = ""
     @State private var confirmPassword = ""
     @State private var employeeNumber = ""
+    @State private var companyCode = ""
     @Environment(\.dismiss) private var dismiss
-     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
-    
+    @EnvironmentObject var authViewLogic: AuthenticationViewLogic
+
     let backgroundGradient = LinearGradient(
         colors: [
             Color(red: 4/255, green: 55/255, blue: 93/255),
@@ -21,7 +22,6 @@ struct RegisterView: View {
 
     var body: some View {
         ZStack {
-            //background
             backgroundGradient.ignoresSafeArea()
             Image("BackgroundLines")
                 .resizable(resizingMode: .tile)
@@ -30,21 +30,19 @@ struct RegisterView: View {
 
             ScrollView {
                 VStack(spacing: 1) {
-                    
                     Image("WeWorkLogo")
                         .resizable()
                         .scaledToFit()
                         .frame(width: 220)
-                        //.padding(.top, 40)
-                        //.padding(.bottom, 10)
 
-                    VStack(spacing: 14) { 
-                        WeWorkTextField(label: "Firstname",               placeholder: "firstname",            text: $firstname)
+                    VStack(spacing: 14) {
+                        WeWorkTextField(label: "Firstname",          placeholder: "firstname",       text: $firstname)
                         WeWorkTextField(label: "Surname",            placeholder: "surname",         text: $surname)
-                        WeWorkTextField(label: "Email",              placeholder: "email",           text: $email,          isEmail: true)
-                        WeWorkSecureField(label: "Password", placeholder: "password",        text: $password)
+                        WeWorkTextField(label: "Email",              placeholder: "email",           text: $email, isEmail: true)
+                        WeWorkSecureField(label: "Password",         placeholder: "password",        text: $password)
                         WeWorkSecureField(label: "Confirm Password", placeholder: "password",        text: $confirmPassword)
                         WeWorkTextField(label: "Employee Number",    placeholder: "employee number", text: $employeeNumber)
+                        WeWorkTextField(label: "Company Code",       placeholder: "company code",    text: $companyCode)
 
                         if authViewLogic.showError {
                             Text(authViewLogic.errorMessage)
@@ -52,10 +50,9 @@ struct RegisterView: View {
                                 .font(.caption)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                      
+
                         Spacer().frame(height: 8)
 
-                       //  show loading spinner or button UI extra
                         if authViewLogic.isLoading {
                             ProgressView()
                                 .tint(.white)
@@ -81,7 +78,7 @@ struct RegisterView: View {
             }
         }
         .navigationBarHidden(true)
-         .navigationDestination(isPresented: .constant(authViewLogic.userRole == .manager || authViewLogic.userRole == .admin)) {
+        .navigationDestination(isPresented: .constant(authViewLogic.userRole == .manager || authViewLogic.userRole == .admin)) {
             MainTabManagerView()
                 .environmentObject(authViewLogic)
                 .navigationBarHidden(true)
@@ -99,6 +96,7 @@ struct RegisterView: View {
             surname: surname,
             email: email,
             password: password,
+            companyCode: companyCode,
             confirmPassword: confirmPassword,
             employeeNumber: employeeNumber
         )
