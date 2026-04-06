@@ -62,9 +62,44 @@ class ShiftManager: ObservableObject {
     
     func fetchShiftsForEmployee(employeeId: String,
                                 weekOffset: Int = 0){
-        //Get employee's shifts for specific week
-        //Real-time listener (updates @Published shifts)
-        //Replaces dummyShifts in RotaView
+       //collecting the current week's dates
+        let calender = Calender.current
+        let today = calender.startOfDay(for: Date())
+        
+        //setting it from Monday to Sunday
+        guard let targetWeek = calender.date(byAdding: .day, value: weekOffset * 7, to: today),
+              let weekStart = calender.date([.calender, .yearForWeekOfYear, weekOfYear] from: targetWeek).date,
+              let weekEnd = calender.date(byAdding: .day, value: 7, to: weekStart) else {
+            return
+        }
+        
+        isLoading = true
+        
+        // removing prevouis listener to avoid memory leaks
+        listener?.remove()
+        
+        // creating a real time listener: this is used to get updates in the rota
+        // .addSnapshotListener - callback fires whenever data changes
+        listener = db.collection("shifts")
+            .whereField("employeeID", isEqualTo: employeeId)
+            .whereField("date", isGreaterThanOrEqualTo: weekStart)
+            .whereField("date", isLessThan: weekEnd)
+            .addSnapshotListener { (snapshot, error) in
+                Task{
+                    @MainActor in
+                    self.isLoading = false
+                    if let error = error {
+                        self.errorMessage = "Failed to fetch shifts: \(error.localizedDescription)"
+                        return
+                    }
+                    // Convert Firestore documents to Shift objects
+                    guard let documents = snapshot?.documents else { return }
+                    
+                    self.shifts = documents.compactMap { doc in
+                        try? doc.data(as: Shift.self)
+                    }
+                }
+            }
     }
      
     
