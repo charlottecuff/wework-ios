@@ -103,9 +103,25 @@ class ShiftManager: ObservableObject {
     }
      
     
-    func fetchShiftsForDate(date: Date) -> [Shift]{
-        //Get all shifts for specific day
-        //Used in shift assignment views
+    func fetchShiftsByDate(date: Date) -> [Shift]{
+        let calender = Calender.current
+        let startOfday = calender.startOfDay(for: date)
+        guard let endOfDay = calender.date(byAdding: .day, value: 1, to: startOfDay) else{
+            return []
+        }
+        
+        do {
+            let snapshot = try await db.collection("shifts")
+                .whereField("date", isGreaterThanOrEqualTo: startOfday)
+                .whereField("date", isLessThan: endOfDay)
+            
+            return snapshot.documents.compactMap {doc in
+                try? doc.data(as: Shift.self)
+            }
+        } catch {
+            errorMessage = " failed to get shift: \(error.localizedDescription)"
+            return []
+        }
     }
        
     
