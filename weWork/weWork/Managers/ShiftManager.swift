@@ -17,12 +17,46 @@ class ShiftManager: ObservableObject {
     private let db = Firestore.firestore()
     private var listener: ListenerRegistration?
     
-    // METHODS TO IMPLEMENT:
+    
     
     func createShift(employeeId: String, employeeName: String,
                      date: Date, startTime: Date, endTime: Date){
-        //Adds shift to Firestore "shifts" collection
-        //Used by CreateRotaView
+        isLoading = true
+        errorMessage = nil
+        
+        //creating a shift srtuct instance:
+        let newShift = Shift(
+            id: UUID().uuidString, //creating a uniquic ID
+            employeeID: employeeId,
+            employeeName: employeeName,
+            date: date,
+            scheduledStartTime: startTime,
+            schelduledEndTime: endTime,
+            clockInTime: nil,
+            clockOutTime: nil,
+            status: .scheduled,
+            locationId: nil,
+            actualHours: 0.0,
+        )
+        
+        do {
+            try db.collection("shifts")
+                .document(newShift.id)
+                .setData(from:newShift) {
+                    error in Task{
+                        @MainActor in
+                        self.isLoading = false
+                        if let error = error {
+                            self.errorMessage = "Failed to create  shift: \(error.localizedDescription)"
+                        } else{
+                            // created shift;
+                        }
+                    }
+                }
+        } catch {
+            isLoading = false
+            errorMessage = "Failed to create shift: \(error.localizedDescription)"
+        }
     }
      
     

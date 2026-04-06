@@ -18,7 +18,8 @@ struct Shift: Identifiable, Codable {
     var clockInTime: Date?         
     var clockOutTime: Date?         
     var status: ShiftStatus
-    let locationId: String?         
+    let locationId: String?
+    var actualHours: Double?
     
     
     var scheduledHours: Double {

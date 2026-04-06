@@ -26,6 +26,7 @@ struct ShiftEntry {
 
 struct RotaView: View {
     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
+    @StateObject private var shiftManager = ShiftManager()  
     @State private var weekOffset: Int = 0
 
     private var formattedDate: String {
@@ -62,13 +63,7 @@ struct RotaView: View {
     }
 
     private var totalHours: Int {
-        weekDays.reduce(0) { sum, day in
-            let key = keyFor(day)
-            guard let shift = dummyShifts[key],
-                  let s = timeToDate(shift.startTime ?? ""),
-                  let e = timeToDate(shift.endTime ?? "") else { return sum }
-            return sum + Int(e.timeIntervalSince(s) / 3600)
-        }
+        Int(shiftManager.shifts.reduce(0.0) { $0 + $1.scheduledHours })
     }
 
     private func keyFor(_ date: Date) -> String {
@@ -95,17 +90,7 @@ struct RotaView: View {
         startPoint: .top,
         endPoint: .bottom
     )
-        private let dummyShifts: [String: ShiftEntry] = [
-            "2026-02-23": ShiftEntry(startTime: "09:00", endTime: "17:00"),
-            "2026-02-24": ShiftEntry(startTime: "10:00", endTime: "16:00"),
-            "2026-02-25": ShiftEntry(startTime: nil, endTime: nil), // day off
-            "2026-02-26": ShiftEntry(startTime: "08:00", endTime: "12:00"),
-            "2026-02-27": ShiftEntry(startTime: "13:00", endTime: "18:00"),
-            // weekend off
-        ]
 
-    
-   
     var body: some View {
         ZStack {
             //background
@@ -222,7 +207,7 @@ struct RotaView: View {
         }
     }
 
-    // MARK: - Day Row
+    //  Day Row
     private func dayRow(_ date: Date) -> some View {
         let calendar = Calendar.current
         let dayNum  = calendar.component(.day, from: date)
@@ -231,7 +216,11 @@ struct RotaView: View {
         let dayName = dayFmt.string(from: date)
         let monName = monFmt.string(from: date)
         let today   = calendar.isDateInToday(date)
-        let shift   = dummyShifts[keyFor(date)]
+        
+        // Find shift for this date
+        let shift = shiftManager.shifts.first {
+            calendar.isDate($0.date, inSameDayAs: date)
+        }
 
         return HStack(spacing: 16) {
             // Date circle
@@ -251,21 +240,21 @@ struct RotaView: View {
                 }
             }
 
-            // Shift info
-            if let shift = shift, shift.hasShift {
+            // Shift info from Firebase
+            if let shift = shift {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 8) {
-                        Text(shift.startTime!)
+                        Text(formatTime(shift.scheduledStartTime))
                             .font(.system(size: 22, weight: .light))
                             .foregroundColor(.white)
                         Text("-")
                             .font(.system(size: 18))
                             .foregroundColor(.white.opacity(0.6))
-                        Text(shift.endTime!)
+                        Text(formatTime(shift.scheduledEndTime))
                             .font(.system(size: 22, weight: .light))
                             .foregroundColor(.white)
                     }
-                    Text(shift.durationLabel)
+                    Text("\(Int(shift.scheduledHours))hr Shift")
                         .font(.system(size: 13))
                         .italic()
                         .foregroundColor(.white.opacity(0.6))
@@ -287,11 +276,16 @@ struct RotaView: View {
         )
         .cornerRadius(14)
     }
-
-   
-    private var firstName: String {
-        return authViewLogic.currentUserFirstName
+    
+    private func formatTime(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        return formatter.string(from: date)
     }
+}
+
+private var firstName: String {
+    return authViewLogic.currentUserFirstName
 }
 
 extension DateFormatter {
