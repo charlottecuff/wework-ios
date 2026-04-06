@@ -10,6 +10,8 @@ import FirebaseFirestore
 
 @MainActor
 class ShiftManager: ObservableObject {
+    var objectWillChange: ObservableObjectPublisher
+    
     @Published var shifts: [Shift] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
@@ -125,27 +127,79 @@ class ShiftManager: ObservableObject {
     }
        
     
-    func clockIn(shiftId: String){
-        //Update shift.clockInTime = Date()
-        //Update shift.status = .inProgress
-        //Called when QR scanned
+    func clockIn(shiftId: String) {
+        
+        db.collection("shifts")
+          .document(shiftId)
+          .updateData([
+              "clockInTime": Timestamp(date: Date()),  // Convert Date to Firestore Timestamp
+              "status": ShiftStatus.inProgress.rawValue  // Enum to String
+          ]) { [weak self] error in
+              Task { @MainActor in
+                  if let error = error {
+                      self?.errorMessage = "Clock in failed: \(error.localizedDescription)"
+                  }
+                  // Success - listener will automatically update @Published shifts
+              }
+          }
     }
      
     
-    func clockOut(shiftId: String){
-        
+    func clockOut(shiftId: String) {
+        db.collection("shifts")
+          .document(shiftId)
+          .updateData([
+              "clockOutTime": Timestamp(date: Date()),
+              "status": ShiftStatus.completed.rawValue
+          ]) { [weak self] error in
+              Task { @MainActor in
+                  if let error = error {
+                      self?.errorMessage = "Clock out failed: \(error.localizedDescription)"
+                  }
+              }
+          }
     }
-       //Update shift.clockOutTime = Date()
-       //Update shift.status = .completed
-       //Calculate actual hours worked
     
-    func getTotalHoursThisWeek(employeeId: String) -> Double{
-        //Sum all completed shift hours (last 7 days)
+    func getTotalHoursThisWeek(employeeId: String) async -> Double {
+        let calendar = Calendar.current
+        let today = Date()
+        guard let weekAgo = calendar.date(byAdding: .day, value: -7, to: today) else {
+            return 0
+        }
+        
+        do {
+            let snapshot = try await db.collection("shifts")
+                .whereField("employeeId", isEqualTo: employeeId)
+                .whereField("date", isGreaterThanOrEqualTo: weekAgo)
+                .whereField("status", isEqualTo: ShiftStatus.completed.rawValue)
+                .getDocuments()
+            let completedShifts = snapshot.documents.compactMap { doc in
+                try? doc.data(as: Shift.self)
+            }
+            
+            // Sum up actual hours from completed shifts
+            return completedShifts.reduce(0.0) { total, shift in
+                total + (shift.actualHours ?? 0)
+            }
+        } catch {
+            errorMessage = "Failed to calculate hours: \(error.localizedDescription)"
+            return 0
+        }
     }
    
     
-    func cancelShift(shiftId: String){
-        //Update shift.status = .cancelled
+    func cancelShift(shiftId: String) {
+        db.collection("shifts")
+          .document(shiftId)
+          .updateData([
+              "status": ShiftStatus.cancelled.rawValue
+          ]) { [weak self] error in
+              Task { @MainActor in
+                  if let error = error {
+                      self?.errorMessage = "Cancel failed: \(error.localizedDescription)"
+                  }
+              }
+          }
     }
       
     
