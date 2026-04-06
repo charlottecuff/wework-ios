@@ -11,7 +11,7 @@ import Foundation
 struct Shift: Identifiable, Codable {
     let id: String                  // Firestore doc ID
     let employeeId: String
-    let employeeName: String       
+    let employeeName: String
     let date: Date                 
     let scheduledStartTime: Date   
     let scheduledEndTime: Date      
@@ -19,7 +19,6 @@ struct Shift: Identifiable, Codable {
     var clockOutTime: Date?         
     var status: ShiftStatus
     let locationId: String?
-    var actualHours: Double?
     
     
     var scheduledHours: Double {

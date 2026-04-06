@@ -6,11 +6,11 @@
 //
 
 import Foundation
+import Combine
 import FirebaseFirestore
 
 @MainActor
 class ShiftManager: ObservableObject {
-    var objectWillChange: ObservableObjectPublisher
     
     @Published var shifts: [Shift] = []
     @Published var isLoading = false
@@ -29,16 +29,16 @@ class ShiftManager: ObservableObject {
         //creating a shift srtuct instance:
         let newShift = Shift(
             id: UUID().uuidString, //creating a uniquic ID
-            employeeID: employeeId,
+            employeeId: employeeId,
             employeeName: employeeName,
             date: date,
             scheduledStartTime: startTime,
-            schelduledEndTime: endTime,
+            scheduledEndTime: endTime,
             clockInTime: nil,
             clockOutTime: nil,
             status: .scheduled,
             locationId: nil,
-            actualHours: 0.0,
+            
         )
         
         do {
@@ -65,13 +65,13 @@ class ShiftManager: ObservableObject {
     func fetchShiftsForEmployee(employeeId: String,
                                 weekOffset: Int = 0){
        //collecting the current week's dates
-        let calender = Calender.current
-        let today = calender.startOfDay(for: Date())
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
         
         //setting it from Monday to Sunday
-        guard let targetWeek = calender.date(byAdding: .day, value: weekOffset * 7, to: today),
-              let weekStart = calender.date([.calender, .yearForWeekOfYear, weekOfYear] from: targetWeek).date,
-              let weekEnd = calender.date(byAdding: .day, value: 7, to: weekStart) else {
+        guard let targetWeek = calendar.date(byAdding: .day, value: weekOffset * 7, to: today),
+              let weekStart = calendar.dateComponents([.calendar, .yearForWeekOfYear, .weekOfYear], from: targetWeek).date,
+              let weekEnd = calendar.date(byAdding: .day, value: 7, to: weekStart) else {
             return
         }
         
@@ -104,18 +104,20 @@ class ShiftManager: ObservableObject {
             }
     }
      
-    
-    func fetchShiftsByDate(date: Date) -> [Shift]{
-        let calender = Calender.current
-        let startOfday = calender.startOfDay(for: date)
-        guard let endOfDay = calender.date(byAdding: .day, value: 1, to: startOfDay) else{
+    // asyync is used to allow you to wair in the function to get data. In Swift, you can only use await (to call async functions) inside an async function.
+    func fetchShiftsByDate(date: Date) async -> [Shift]{
+        let calendar = Calendar.current
+        let startOfDay = calendar.startOfDay(for: date)  // Change to uppercase D
+        guard let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay) else {
             return []
         }
         
         do {
             let snapshot = try await db.collection("shifts")
-                .whereField("date", isGreaterThanOrEqualTo: startOfday)
+                .whereField("date", isGreaterThanOrEqualTo: startOfDay)
                 .whereField("date", isLessThan: endOfDay)
+                .getDocuments()
+            
             
             return snapshot.documents.compactMap {doc in
                 try? doc.data(as: Shift.self)
