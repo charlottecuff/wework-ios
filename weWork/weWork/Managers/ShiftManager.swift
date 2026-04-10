@@ -265,6 +265,16 @@ class ShiftManager: ObservableObject {
             }
     }
     
+    func deleteShift(shiftId: String) {
+        db.collection("shifts").document(shiftId).delete { [weak self] error in
+            Task { @MainActor in
+                if let error = error {
+                    self?.errorMessage = "Failed to delete shift: \(error.localizedDescription)"
+                }
+            }
+        }
+    }
+    
     deinit {
         listener?.remove()  // Clean up Firestore listener
     }
