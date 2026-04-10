@@ -36,18 +36,18 @@ class SalesManager: ObservableObject {
     }
        
     
-    func getDailySales(for date: Date) -> Double{
+   //func getDailySales(for date: Date) -> Double{
         //Sum all sales for specific day
-    }
+    //}
    
     
-    func getWeeklySales() -> Double{
+   // func getWeeklySales() -> Double{
         //Sum last 7 days sales
-    }
+   // }
       
-    func getTopProducts(limit: Int = 5) -> [(String, Double)]{
+   // func getTopProducts(limit: Int = 5) -> [(String, Double)]{
         //Aggregate by productName, return top sellers
-    }
+   // }
       
     
     func generateDummyData(days: Int = 90){

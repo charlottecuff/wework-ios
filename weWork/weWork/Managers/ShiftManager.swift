@@ -8,6 +8,7 @@
 import Foundation
 import Combine
 import FirebaseFirestore
+import CoreImage.CIFilterBuiltins
 
 @MainActor
 class ShiftManager: ObservableObject {
@@ -22,13 +23,15 @@ class ShiftManager: ObservableObject {
     
     
     func createShift(employeeId: String, employeeName: String,
-                     date: Date, startTime: Date, endTime: Date){
+                 date: Date, startTime: Date, endTime: Date, role: String = "Staff"){
         isLoading = true
         errorMessage = nil
         
-        //creating a shift srtuct instance:
+        print("[ShiftManager] createShift called for \(employeeName), date: \(date)")
+        
+        //creating a shift struct instance:
         let newShift = Shift(
-            id: UUID().uuidString, //creating a uniquic ID
+            id: UUID().uuidString,
             employeeId: employeeId,
             employeeName: employeeName,
             date: date,
@@ -37,33 +40,34 @@ class ShiftManager: ObservableObject {
             clockInTime: nil,
             clockOutTime: nil,
             status: .scheduled,
-            locationId: nil,
-            
+            locationId: role
         )
         
         do {
+            print("[ShiftManager] Writing document id: \(newShift.id)")
             try db.collection("shifts")
                 .document(newShift.id)
-                .setData(from:newShift) {
-                    error in Task{
-                        @MainActor in
+                .setData(from: newShift) { error in
+                    Task { @MainActor in
                         self.isLoading = false
                         if let error = error {
-                            self.errorMessage = "Failed to create  shift: \(error.localizedDescription)"
-                        } else{
-                            // created shift;
+                            print("[ShiftManager] Firestore write FAILED: \(error.localizedDescription)")
+                            self.errorMessage = "Failed to create shift: \(error.localizedDescription)"
+                        } else {
+                            print("[ShiftManager] Firestore write SUCCESS")
                         }
                     }
                 }
         } catch {
             isLoading = false
+            print("[ShiftManager] Encoding FAILED: \(error.localizedDescription)")
             errorMessage = "Failed to create shift: \(error.localizedDescription)"
         }
     }
      
     
-    func fetchShiftsForEmployee(employeeId: String,
-                                weekOffset: Int = 0){
+    func fetchShiftsForEmployee(employeeId: String, weekOffset: Int = 0) {
+        print("[ShiftManager] fetching for id: '\(employeeId)', weekOffset: \(weekOffset)")
        //collecting the current week's dates
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
@@ -83,7 +87,7 @@ class ShiftManager: ObservableObject {
         // creating a real time listener: this is used to get updates in the rota
         // .addSnapshotListener - callback fires whenever data changes
         listener = db.collection("shifts")
-            .whereField("employeeID", isEqualTo: employeeId)
+            .whereField("employeeId", isEqualTo: employeeId) 
             .whereField("date", isGreaterThanOrEqualTo: weekStart)
             .whereField("date", isLessThan: weekEnd)
             .addSnapshotListener { (snapshot, error) in
@@ -204,9 +208,69 @@ class ShiftManager: ObservableObject {
           }
     }
       
+     func generateQRCode(for shift: Shift) -> UIImage? {
+        let context = CIContext()
+        let filter = CIFilter.qrCodeGenerator()
+        
+        // Create secure token with timestamp
+        let qrData = """
+        {
+            "shiftId": "\(shift.id)",
+            "employeeId": "\(shift.employeeId)",
+            "timestamp": "\(Date().timeIntervalSince1970)",
+            "token": "\(UUID().uuidString)"
+        }
+        """
+        
+        guard let data = qrData.data(using: .utf8),
+              let qrImage = filter.outputImage else { return nil }
+        
+        filter.setValue(data, forKey: "inputMessage")
+        filter.setValue("H", forKey: "inputCorrectionLevel")
+        
+        let transform = CGAffineTransform(scaleX: 10, y: 10)
+        let scaledQR = qrImage.transformed(by: transform)
+        
+        guard let cgImage = context.createCGImage(scaledQR, from: scaledQR.extent) else {
+            return nil
+        }
+        
+        return UIImage(cgImage: cgImage)
+    }
+    
+    func fetchAllShiftsForWeek(startDate: Date, endDate: Date) {
+        isLoading = true
+        
+        // Remove previous listener
+        listener?.remove()
+        
+        // Create real-time listener for the week
+        listener = db.collection("shifts")
+            .whereField("date", isGreaterThanOrEqualTo: startDate)
+            .whereField("date", isLessThan: endDate)
+            .addSnapshotListener { (snapshot, error) in
+                Task { @MainActor in
+                    self.isLoading = false
+                    if let error = error {
+                        self.errorMessage = "Failed to fetch shifts: \(error.localizedDescription)"
+                        return
+                    }
+                    
+                    guard let documents = snapshot?.documents else { return }
+                    
+                    self.shifts = documents.compactMap { doc in
+                        try? doc.data(as: Shift.self)
+                    }
+                }
+            }
+    }
     
     deinit {
         listener?.remove()  // Clean up Firestore listener
     }
 }
+
+
+
+
 

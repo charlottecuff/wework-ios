@@ -34,6 +34,22 @@ struct Shift: Identifiable, Codable {
     var isClockedIn: Bool {
         clockInTime != nil && clockOutTime == nil
     }
+
+    // Checking if its  5 minutes before shift so employee can clock in with QR code
+    var canClockIn: Bool {
+        let now = Date()
+        let fiveMinutesBefore = scheduledStartTime.addingTimeInterval(-5 * 60)
+        let fifteenMinutesAfter = scheduledStartTime.addingTimeInterval(15 * 60)
+        
+        return now >= fiveMinutesBefore && 
+               now <= fifteenMinutesAfter && 
+               status == .scheduled
+    }
+    
+    // Check if shift is today
+    var isToday: Bool {
+        Calendar.current.isDateInToday(date)
+    }
 }
 
 enum ShiftStatus: String, Codable {
@@ -43,3 +59,4 @@ enum ShiftStatus: String, Codable {
     case cancelled      // Shift cancelled
     case noShow         // Employee didn't clock in
 }
+

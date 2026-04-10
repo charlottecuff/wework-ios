@@ -93,7 +93,6 @@ struct RotaView: View {
 
     var body: some View {
         ZStack {
-            //background
             backgroundGradient.ignoresSafeArea()
             Image("BackgroundLines")
                 .resizable(resizingMode: .tile)
@@ -139,6 +138,27 @@ struct RotaView: View {
             }
             
         }
+         .onAppear {
+                print("[RotaView] onAppear — employeeDocId: '\(authViewLogic.currentEmployeeDocId)'")
+                guard !authViewLogic.currentEmployeeDocId.isEmpty else { return }
+                shiftManager.fetchShiftsForEmployee(employeeId: authViewLogic.currentEmployeeDocId, weekOffset: weekOffset)
+            }
+            .onChange(of: weekOffset) { _, _ in
+                print("[RotaView] weekOffset changed to: \(weekOffset)")
+                guard !authViewLogic.currentUserId.isEmpty else { return }
+                shiftManager.fetchShiftsForEmployee(
+                    employeeId: authViewLogic.currentUserId,
+                    weekOffset: weekOffset
+                )
+            }
+            .onChange(of: authViewLogic.currentUserId) { _, newId in
+                print("[RotaView] userId changed to: '\(newId)'")
+                guard !newId.isEmpty else { return }
+                shiftManager.fetchShiftsForEmployee(
+                    employeeId: newId,
+                    weekOffset: weekOffset
+                )
+            }
         
     }
     //  Top menuBar
@@ -205,6 +225,7 @@ struct RotaView: View {
                     .padding(.horizontal, 20)
             }
         }
+       
     }
 
     //  Day Row
@@ -239,6 +260,7 @@ struct RotaView: View {
                         .foregroundColor(.white.opacity(0.85))
                 }
             }
+            
 
             // Shift info from Firebase
             if let shift = shift {
@@ -282,11 +304,13 @@ struct RotaView: View {
         formatter.dateFormat = "HH:mm"
         return formatter.string(from: date)
     }
+
+
+    private var firstName: String {
+        return authViewLogic.currentUserFirstName
+    }
 }
 
-private var firstName: String {
-    return authViewLogic.currentUserFirstName
-}
 
 extension DateFormatter {
     func apply(_ configure: (DateFormatter) -> Void) -> DateFormatter {
@@ -299,3 +323,5 @@ extension DateFormatter {
     RotaView()
         .environmentObject(AuthenticationViewLogic())
 }
+
+

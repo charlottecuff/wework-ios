@@ -23,6 +23,7 @@ class AuthenticationViewLogic: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var currentUserId: String = ""
     @Published var currentCompanyId: String = ""
+    @Published var currentEmployeeDocId: String = ""
 
     private var db: Firestore?
     init() {
@@ -239,6 +240,7 @@ class AuthenticationViewLogic: ObservableObject {
             showError = true
             return
         }
+      
 
         let doQuery = {
             print("Attempting sign in with employeeNumber: '\(employeeNumber)'")
@@ -282,6 +284,9 @@ class AuthenticationViewLogic: ObservableObject {
 
                     let firstname = data["firstname"] as? String ?? ""
 
+                    let firestoreDocId = document.documentID 
+                    self.currentUserId = firestoreDocId 
+
                     Auth.auth().signIn(withEmail: email, password: password) { result, authError in
                         DispatchQueue.main.async {
                             self.isLoading = false
@@ -300,8 +305,19 @@ class AuthenticationViewLogic: ObservableObject {
                             case "employee": self.userRole = .employee
                             default:         self.userRole = .loggedOut
                             }
-
                             print("DEBUG: userRole set to \(self.userRole)")
+
+                            
+                            db.collection("employeID")
+                                .whereField("employeeNumber", isEqualTo: employeeNumber)
+                                .getDocuments { snapshot, _ in
+                                    if let doc = snapshot?.documents.first {
+                                        DispatchQueue.main.async {
+                                            self.currentEmployeeDocId = doc.documentID
+                                            print("[Auth] currentEmployeeDocId set to: \(doc.documentID)")
+                                        }
+                                    }
+                                }
                         }
                     }
                 }
@@ -338,3 +354,6 @@ class AuthenticationViewLogic: ObservableObject {
         }
     }
 }
+
+
+
