@@ -220,6 +220,13 @@ struct ManageRotaView: View {
                 VStack(spacing: 4) {
                     ForEach(shiftsForDay) { shift in
                         CompactShiftCard(shift: shift)
+                            .contextMenu {
+                                Button(role: .destructive) {
+                                    shiftManager.deleteShift(shiftId: shift.id)
+                                } label: {
+                                    Label("Delete Shift", systemImage: "trash")
+                                }
+                            }
                     }
                 }
                 .padding(6)
