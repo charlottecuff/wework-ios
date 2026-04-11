@@ -87,7 +87,7 @@ struct TeamView: View {
 
     
 
-    //  Sub Tab Bar
+    //  Tab Bar
     private var subTabBar: some View {
         HStack(spacing: 0) {
             ForEach(Array(["Team", "Hire", "Fire"].enumerated()), id: \.offset) { index, title in
@@ -128,13 +128,45 @@ struct TeamView: View {
         )
     }
 
-    //  - Sub Tab Content
+    //   Tab Content
     private var teamContent: some View {
-        VStack {
-            Text("Team Members")
-                .foregroundColor(.white)
-                .padding(.top, 20)
-            Spacer()
+        ScrollView {
+            VStack(spacing: 10) {
+                ForEach(manageTeam.employees) { employee in
+                    HStack(spacing: 14) {
+                        Circle()
+                            .fill(Color(red: 44/255, green: 93/255, blue: 125/255))
+                            .frame(width: 44, height: 44)
+                            .overlay(
+                                Text(String(employee.firstname.prefix(1)) + String(employee.surname.prefix(1)))
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundColor(.white)
+                            )
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(employee.firstname) \(employee.surname)")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundColor(.white)
+                            Text(employee.jobTitle)
+                                .font(.system(size: 12))
+                                .foregroundColor(.white.opacity(0.6))
+                        }
+                        Spacer()
+                        Text(employee.employeeNumber)
+                            .font(.system(size: 11))
+                            .foregroundColor(.white.opacity(0.4))
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .background(Color.white.opacity(0.05))
+                    .cornerRadius(12)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 16)
+            .padding(.bottom, 40)
+        }
+        .onAppear {
+            manageTeam.fetchAllEmployees(companyId: authViewLogic.currentCompanyId)
         }
     }
 

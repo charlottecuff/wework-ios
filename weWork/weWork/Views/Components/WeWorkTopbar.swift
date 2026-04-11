@@ -23,7 +23,7 @@ struct WeWorkTopbar: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: 0) {
 
-            // Back button (optional)
+            // Back button 
             if showBackButton {
                 Button { dismiss() } label: {
                     HStack(spacing: 4) {

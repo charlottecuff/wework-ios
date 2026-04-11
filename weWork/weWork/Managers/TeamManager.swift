@@ -46,6 +46,25 @@ class ManageTeam: ObservableObject {
             }
     }
 
+    // Fetch all active employees for a specific company
+    func fetchAllEmployees(companyId: String) {
+        isLoading = true
+        db.collection("employeID")
+            .whereField("terminated", isEqualTo: false)
+            .whereField("companyId", isEqualTo: companyId)
+            .getDocuments { snapshot, error in
+                self.isLoading = false
+                if let error = error {
+                    self.errorMessage = error.localizedDescription
+                    self.showError = true
+                    return
+                }
+                self.employees = snapshot?.documents.map {
+                    Employee(id: $0.documentID, data: $0.data())
+                } ?? []
+            }
+    }
+
     // Search employees by name or employee number
     func searchEmployees(query: String) {
         guard !query.trimmingCharacters(in: .whitespaces).isEmpty else {
