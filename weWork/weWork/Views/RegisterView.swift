@@ -22,11 +22,7 @@ struct RegisterView: View {
 
     var body: some View {
         ZStack {
-            backgroundGradient.ignoresSafeArea()
-            Image("BackgroundLines")
-                .resizable(resizingMode: .tile)
-                .blendMode(.screen)
-                .ignoresSafeArea()
+            WeWorkAppBackground()
 
             ScrollView {
                 VStack(spacing: 1) {

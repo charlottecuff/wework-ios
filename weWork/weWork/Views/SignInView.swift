@@ -5,27 +5,10 @@ struct SignInView: View {
     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
     @State private var employeeNumber = ""
     @State private var password = ""
-    @Environment(\.dismiss) var dismiss
-
-
-    let backgroundGradient = LinearGradient(
-            colors: [
-                Color(red: 4/255, green: 55/255, blue: 93/255), // dark blue top
-                Color(red: 44/255, green: 93/255, blue: 125/255)  // darker blue bottom
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
 
     var body: some View {
         ZStack {
-            //background
-            backgroundGradient.ignoresSafeArea()
-            Image("BackgroundLines")
-                .resizable(resizingMode: .tile)
-                .blendMode(.screen)
-                .ignoresSafeArea()
-
+            WeWorkAppBackground()
            
             ScrollView {
                 VStack(spacing: 30) {
@@ -46,11 +29,8 @@ struct SignInView: View {
                        
                           
                             // error message
-                        if authViewLogic.showError {
-                            Text(authViewLogic.errorMessage)
-                                .foregroundColor(.red)
-                                .font(.caption)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                       if authViewLogic.showError {
+                            WeWorkErrorMessage(message: authViewLogic.errorMessage)
                         }
 
                         Button(action: signIn) {
@@ -87,25 +67,27 @@ struct SignInView: View {
                     .padding(.horizontal, 24)
                     .padding(.bottom, 40)
                 }
-
+             
+            }
+            VStack {
                 Spacer()
 
                 // Bottom register link
                 HStack(spacing: 4) {
                     Text("Don't have an account?")
-                        .foregroundColor(Color("OrangeColor"))
+                        .foregroundColor(Color.white.opacity(0.8))
                         .font(.subheadline)
                     NavigationLink(destination: RegisterView()) {
                         Text("Register")
                             .underline()
                             .fontWeight(.semibold)
-                            .foregroundColor(Color("OrangeColor"))
+                            .foregroundColor(Color.white.opacity(0.9))
                             .font(.subheadline)
                     }
                 }
                 .padding(.bottom, 32)
             }
-             // Back button to logout view
+            
             WeWorkBackButton()
         }
         .navigationBarHidden(true)
