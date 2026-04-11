@@ -16,10 +16,11 @@ struct MainTabManagerView: View {
             // tab content changes between using switch statements:
             Group {
                 switch selectedTab {
-                case 0: RotaView()
-                case 1: ShiftView()
-                case 2: ChatsView()
-                default: RotaView()
+                    case 0: BusinessView()
+                    case 1: RotaView()
+                    case 2: ShiftView()
+                    case 3: ChatsView()
+                    default: RotaView()
                 }
             }
             .ignoresSafeArea()

@@ -84,6 +84,7 @@ class ManageTeam: ObservableObject {
     // Hire (create a new employee record)
     func hireEmployee(
         employeeNumber: String,
+        companyId: String, 
         firstname: String,
         surname: String,
         dateOfBirth: Date,
@@ -108,6 +109,7 @@ class ManageTeam: ObservableObject {
         isLoading = true
         let data: [String: Any] = [
             "employeeNumber":   employeeNumber,
+            "companyId": companyId, 
             "firstname":        firstname,
             "surname":          surname,
             "dateOfBirth":      Timestamp(date: dateOfBirth),
@@ -167,7 +169,7 @@ class ManageTeam: ObservableObject {
         }
     }
 
-    // MARK: - Fire (mark employee as terminated)
+    //  - Fire (mark employee as terminated)
     func fireEmployee(employeeId: String, completion: @escaping (Bool) -> Void) {
         isLoading = true
         db.collection("employeID").document(employeeId).updateData([

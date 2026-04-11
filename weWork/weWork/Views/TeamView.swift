@@ -40,36 +40,24 @@ struct TeamView: View {
         return formatter.string(from: Date())
     }
 
-    let backgroundGradient = LinearGradient(
-        colors: [
-            Color(red: 4/255, green: 55/255, blue: 93/255),
-            Color(red: 15/255, green: 81/255, blue: 97/255)
-        ],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
+  
 
     var body: some View {
         ZStack {
-            backgroundGradient.ignoresSafeArea()
+            WeWorkAppBackground()
             Image("BackgroundLines")
                 .resizable(resizingMode: .tile)
                 .blendMode(.screen)
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                WeWorkTopbar(showBackButton: false, notificationCount: 2)
-                    .environmentObject(authViewLogic)
-
                 subTabBar
                     .padding(.horizontal, 20)
                     .padding(.top, 20)
-
                 Group {
                     switch selectedSubTab {
                     case 0: teamContent
                     case 1: hireContent
-                    case 2: fireContent
                     default: teamContent
                     }
                 }
@@ -87,10 +75,10 @@ struct TeamView: View {
 
     
 
-    //  Tab Bar
+    // Tab Bar
     private var subTabBar: some View {
         HStack(spacing: 0) {
-            ForEach(Array(["Team", "Hire", "Fire"].enumerated()), id: \.offset) { index, title in
+            ForEach(Array(["Team", "Hire"].enumerated()), id: \.offset) { index, title in
                 Button {
                     selectedSubTab = index
                 } label: {
@@ -101,17 +89,18 @@ struct TeamView: View {
                         .padding(.vertical, 12)
                         .background(
                             selectedSubTab == index
-                            ? Color.white.opacity(0.9)
+                            ? Color.white
                             : Color.clear
                         )
                         .clipShape(Capsule())
-                        .padding(.horizontal, selectedSubTab == index ? 2 : 0)
+                        .padding(.horizontal, selectedSubTab == index ? 8 : 0)
+                                            
                 }
             }
 
             // search button
             Button {
-            // handle search
+            // handle search TODO:
             } label: {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 16, weight: .semibold))
@@ -132,33 +121,15 @@ struct TeamView: View {
     private var teamContent: some View {
         ScrollView {
             VStack(spacing: 10) {
+                Text("Company ID: \(authViewLogic.currentCompanyId)")
+                    .foregroundColor(.white.opacity(0.5))
+                    .font(.caption)
+                Text("Employee count: \(manageTeam.employees.count)")
+                    .foregroundColor(.white.opacity(0.5))
+                    .font(.caption)
+                
                 ForEach(manageTeam.employees) { employee in
-                    HStack(spacing: 14) {
-                        Circle()
-                            .fill(Color(red: 44/255, green: 93/255, blue: 125/255))
-                            .frame(width: 44, height: 44)
-                            .overlay(
-                                Text(String(employee.firstname.prefix(1)) + String(employee.surname.prefix(1)))
-                                    .font(.system(size: 14, weight: .bold))
-                                    .foregroundColor(.white)
-                            )
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("\(employee.firstname) \(employee.surname)")
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundColor(.white)
-                            Text(employee.jobTitle)
-                                .font(.system(size: 12))
-                                .foregroundColor(.white.opacity(0.6))
-                        }
-                        Spacer()
-                        Text(employee.employeeNumber)
-                            .font(.system(size: 11))
-                            .foregroundColor(.white.opacity(0.4))
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                    .background(Color.white.opacity(0.05))
-                    .cornerRadius(12)
+                    WeWorkTeamMemberRow(employee: employee)
                 }
             }
             .padding(.horizontal, 20)
@@ -172,12 +143,6 @@ struct TeamView: View {
 
     private var hireContent: some View {
         ScrollView {
-//            VStack(spacing: 16) {
-//                    Text("Hire New Employee")
-//                    .font(.system(size: 22, weight: .bold))
-//                    .foregroundColor(.white)
-//                    .frame(maxWidth: .infinity, alignment: .leading)
-//                    .padding(.bottom, 4)
                 // Personal Information 
                 hireSection(title: "Personal Information") {
                     WeWorkTextField(label: "First Name", placeholder: "Enter first name", text: $firstname)
@@ -215,6 +180,7 @@ struct TeamView: View {
                 Button {
                      manageTeam.hireEmployee(
                     employeeNumber:   employeeNumber,
+                    companyId: authViewLogic.currentCompanyId,
                     firstname:        firstname,
                     surname:          surname,
                     dateOfBirth:      datreOfBirth,
@@ -260,25 +226,10 @@ struct TeamView: View {
             }
             .padding(24)
             .padding(.bottom, 40)
-//        }
-//        .padding(24)
-//        .background(Color(red: 90/255, green: 155/255, blue: 122/255).opacity(0.3))
-//        .cornerRadius(16)
-//        .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
-//        .padding(.horizontal, 24)
-    }
 
-    private var fireContent: some View {
-        VStack {
-            Text("Fire")
-                .foregroundColor(.white)
-                .padding(.top, 20)
-            Spacer()
-        }
     }
 
     @StateObject private var manageTeam = ManageTeam()
-
     @ViewBuilder
     private func hireSection<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 14) {
