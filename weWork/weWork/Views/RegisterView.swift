@@ -40,11 +40,8 @@ struct RegisterView: View {
                         WeWorkTextField(label: "Employee Number",    placeholder: "employee number", text: $employeeNumber)
                         WeWorkTextField(label: "Company Code",       placeholder: "company code",    text: $companyCode)
                         
-                        if authViewLogic.showError {
-                            Text(authViewLogic.errorMessage)
-                                .foregroundColor(.red)
-                                .font(.caption)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                       if authViewLogic.showError {
+                            WeWorkErrorMessage(message: authViewLogic.errorMessage)
                         }
                         
                         Spacer().frame(height: 8)
