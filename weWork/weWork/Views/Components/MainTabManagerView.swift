@@ -6,27 +6,24 @@
 //
 
 import SwiftUI
-
+// Manger Pill navigation: only shown if user role is manager
 struct MainTabManagerView: View {
     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
     @State private var selectedTab = 0
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            // tab content — fills full screen including behind tab bar
+            // tab content changes between using switch statements:
             Group {
                 switch selectedTab {
-                case 0: BusinessView()
-                case 1: RotaView()
-                case 2: ShiftView()
-                case 3: ChatsView()
+                case 0: RotaView()
+                case 1: ShiftView()
+                case 2: ChatsView()
                 default: RotaView()
                 }
             }
             .ignoresSafeArea()
-//Color(red: 90/255, green: 155/255, blue: 122/255)
-            //Color(red: 44/255, green: 175/255, blue: 170/255)
-            //UIColor.systemGray5
+
             
             // floating pill tab bar
             HStack(spacing: 0) {
@@ -53,7 +50,7 @@ struct MainTabManagerView: View {
             .padding(.vertical, 6)
             .background(
                 Capsule()
-                    .fill(Color(red: 90/255, green: 155/255, blue: 122/255).opacity(0.35))
+                    .fill(Color(red: 4/255, green: 55/255, blue: 93/255).opacity(0.80))
                     .shadow(color: .white.opacity(0.15), radius: 10, x: 0, y: 4)
             )
             .padding(.horizontal, 40)

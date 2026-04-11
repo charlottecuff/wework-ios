@@ -33,11 +33,23 @@ struct SignInView: View {
                             WeWorkErrorMessage(message: authViewLogic.errorMessage)
                         }
 
-                        WeWorkPrimaryButton(
-                            title: "Sign In",
-                            isLoading: authViewLogic.isLoading,
-                            action: signIn
-                        )
+                        Button(action: signIn) {
+                            if authViewLogic.isLoading {
+                                ProgressView()
+                                    .tint(.white)
+                                    .frame(maxWidth: .infinity)
+                                    .padding()
+                            } else {
+                                Text("Sign In")
+                                    .frame(maxWidth: .infinity)
+                                    .padding()
+                                    .foregroundColor(.white)
+                                    .fontWeight(.semibold)
+                            }
+                        }
+                        .background(Color(red: 128/255, green: 197/255, blue: 190/255))
+                        .cornerRadius(8)
+                        .disabled(authViewLogic.isLoading)
 
                         Button(action: {}) {
                             Text("Forgot password?")
@@ -55,12 +67,7 @@ struct SignInView: View {
                     .padding(.horizontal, 24)
                     .padding(.bottom, 40)
                 }
-             
-            }
-            VStack {
-                Spacer()
-
-                // Bottom register link
+                 // Bottom register link
                 HStack(spacing: 4) {
                     Text("Don't have an account?")
                         .foregroundColor(Color.white.opacity(0.8))
@@ -74,6 +81,12 @@ struct SignInView: View {
                     }
                 }
                 .padding(.bottom, 32)
+             
+            }
+            VStack {
+                Spacer()
+
+               
             }
             
             WeWorkBackButton()

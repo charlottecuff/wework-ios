@@ -53,7 +53,7 @@ struct WeWorkTopbar: View {
 
             Spacer()
 
-            // Menu button + notification badge
+            // Menu button:
             ZStack(alignment: .topTrailing) {
                 Menu {
                     Button(role: .destructive) {
@@ -66,16 +66,6 @@ struct WeWorkTopbar: View {
                         .font(.system(size: 20, weight: .semibold))
                         .foregroundColor(.white)
                         .padding(10)
-                }
-
-                if notificationCount > 0 {
-                    Text("\(notificationCount)")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundColor(.white)
-                        .frame(width: 18, height: 18)
-                        .background(Color.red)
-                        .clipShape(Circle())
-                        .offset(x: 4, y: -4)
                 }
             }
         }

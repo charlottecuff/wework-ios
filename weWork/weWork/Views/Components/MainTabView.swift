@@ -6,14 +6,14 @@
 //
 
 import SwiftUI
-
+//
 struct MainTabView: View {
     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
     @State private var selectedTab = 0
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            // tab content — fills full screen including behind tab bar
+             // tab content changes between using switch statements:
             Group {
                 switch selectedTab {
                 case 0: RotaView()
@@ -23,10 +23,7 @@ struct MainTabView: View {
                 }
             }
             .ignoresSafeArea()
-//Color(red: 90/255, green: 155/255, blue: 122/255)
-            //Color(red: 44/255, green: 175/255, blue: 170/255)
-            //UIColor.systemGray5
-            
+
             // floating pill tab bar
             HStack(spacing: 0) {
                 ForEach(tabs.indices, id: \.self) { index in

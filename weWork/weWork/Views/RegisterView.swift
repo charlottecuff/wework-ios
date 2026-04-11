@@ -11,14 +11,6 @@ struct RegisterView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
 
-    let backgroundGradient = LinearGradient(
-        colors: [
-            Color(red: 4/255, green: 55/255, blue: 93/255),
-            Color(red: 44/255, green: 93/255, blue: 125/255)
-        ],
-        startPoint: .top,
-        endPoint: .bottom
-    )
 
     var body: some View {
         ZStack {
@@ -40,26 +32,19 @@ struct RegisterView: View {
                         WeWorkTextField(label: "Employee Number",    placeholder: "employee number", text: $employeeNumber)
                         WeWorkTextField(label: "Company Code",       placeholder: "company code",    text: $companyCode)
                         
+
+                        //shows error message if there is an error during registration: e.g password don't match...
                        if authViewLogic.showError {
                             WeWorkErrorMessage(message: authViewLogic.errorMessage)
                         }
                         
                         Spacer().frame(height: 8)
                         
-                        if authViewLogic.isLoading {
-                            ProgressView()
-                                .tint(.white)
-                        } else {
-                            Button(action: register) {
-                                Text("Done")
-                                    .frame(maxWidth: .infinity)
-                                    .frame(height: 45)
-                                    .background(Color(red: 128/255, green: 197/255, blue: 190/255))
-                                    .foregroundColor(.white)
-                                    .fontWeight(.semibold)
-                                    .cornerRadius(6)
-                            }
-                        }
+                        WeWorkPrimaryButton(
+                            title: "Done",
+                            isLoading: authViewLogic.isLoading,
+                            action: register
+                        )
                     }
                     .padding(24)
                     .background(Color(red: 90/255, green: 155/255, blue: 122/255).opacity(0.3))
