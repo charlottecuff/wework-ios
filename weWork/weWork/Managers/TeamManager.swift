@@ -49,19 +49,20 @@ class ManageTeam: ObservableObject {
     // Fetch all active employees for a specific company
     func fetchAllEmployees(companyId: String) {
         isLoading = true
-        db.collection("employeID")
+        db.collection("companies").document(companyId).collection("employees")
             .whereField("terminated", isEqualTo: false)
-            .whereField("companyId", isEqualTo: companyId)
             .getDocuments { snapshot, error in
                 self.isLoading = false
                 if let error = error {
                     self.errorMessage = error.localizedDescription
                     self.showError = true
+                    print("Fetch error: \(error.localizedDescription)")
                     return
                 }
                 self.employees = snapshot?.documents.map {
                     Employee(id: $0.documentID, data: $0.data())
                 } ?? []
+                print(" Fetched \(self.employees.count) employees from companies/\(companyId)/employees")
             }
     }
 
@@ -170,11 +171,11 @@ class ManageTeam: ObservableObject {
     }
 
     //  - Fire (mark employee as terminated)
-    func fireEmployee(employeeId: String, completion: @escaping (Bool) -> Void) {
+    func fireEmployee(employeeId: String, companyId: String, completion: @escaping (Bool) -> Void) {
         isLoading = true
-        db.collection("employeID").document(employeeId).updateData([
-            "terminated":    true,
-            "terminatedAt":  FieldValue.serverTimestamp()
+        db.collection("companies").document(companyId).collection("employees").document(employeeId).updateData([
+            "terminated": true,
+            "terminatedAt": FieldValue.serverTimestamp()
         ]) { error in
             self.isLoading = false
             if let error = error {

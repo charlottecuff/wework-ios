@@ -42,7 +42,9 @@ struct WeWorkTeamMemberRow: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(Color.white.opacity(0.05))
+        .background(Color(red: 4/255, green: 55/255, blue: 93/255).opacity(0.80))
         .cornerRadius(12)
+     
     }
+    
 }
