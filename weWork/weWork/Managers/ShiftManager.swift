@@ -222,11 +222,14 @@ class ShiftManager: ObservableObject {
         }
         """
         
-        guard let data = qrData.data(using: .utf8),
-              let qrImage = filter.outputImage else { return nil }
+        guard let data = qrData.data(using: .utf8) else { return nil }
         
+        // Setting the input FIRST
         filter.setValue(data, forKey: "inputMessage")
         filter.setValue("H", forKey: "inputCorrectionLevel")
+        
+        // then the output is generated, this order is important for the QR code to be created correctly
+        guard let qrImage = filter.outputImage else { return nil }
         
         let transform = CGAffineTransform(scaleX: 10, y: 10)
         let scaledQR = qrImage.transformed(by: transform)
