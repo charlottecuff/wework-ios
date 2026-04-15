@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct Sale: Identifiable {
+struct Sale: Identifiable, Codable {
     let id: String
     let employeeId: String
     let employeeName: String

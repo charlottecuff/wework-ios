@@ -52,7 +52,7 @@ struct TeamView: View {
     }
     
     
-    
+    //Main Body 
     var body: some View {
         ZStack {
             WeWorkAppBackground()
