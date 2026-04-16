@@ -9,7 +9,7 @@ import Foundation
 import FirebaseFirestore
 
 struct Employee: Identifiable{
-     let id: String           // Firestore document ID
+    let id: String           // Firestore document ID
     let employeeNumber: String
     let firstname: String
     let surname: String

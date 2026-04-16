@@ -1,42 +1,24 @@
 version: '3.8'
 
 services:
-  mysql:
-    image: mysql:8.0
-    container_name: wework_mysql
-    environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-    ports:
-      - "3306:3306"
+  # Firestore Seeder Service
+  seeder:
+    image: node:18-alpine
+    container_name: wework_seeder
+    working_dir: /app
     volumes:
-      - mysql_data:/var/lib/mysql
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      timeout: 20s
-      retries: 10
+      - ./seeder:/app                              
+      - ./seeder/.secrets:/app/.secrets:ro         
+    command: sh -c "npm install && npm start"      # Install dependencies then run
+    restart: "no"                                  
     networks:
       - wework_network
-
-  phpmyadmin:
-    image: phpmyadmin:latest
-    container_name: wework_phpmyadmin
     environment:
-      PMA_HOST: mysql
-      PMA_USER: ${MYSQL_USER}
-      PMA_PASSWORD: ${MYSQL_PASSWORD}
-    ports:
-      - "8080:80"
-    depends_on:
-      - mysql
-    networks:
-      - wework_network
+      - NODE_ENV=production
 
 volumes:
-  mysql_data:
+  seeder_data:
+    driver: local
 
 networks:
   wework_network:
