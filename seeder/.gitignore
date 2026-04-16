@@ -1,0 +1,9 @@
+# Secrets and credentials
+.secrets/
+*.json
+
+# Node modules
+node_modules/
+
+# Logs
+npm-debug.log*
