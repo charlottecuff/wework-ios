@@ -1,7 +1,4 @@
 
-# This is the package.json file for the Firestore seeder project. It defines the project metadata and dependencies.
-# The folder is designed to seed realistic booking data into Firestore for the weWork app, so i can train my model and 
-# test analytics features.
 {
   "name": "wework-firestore-seeder",
   "version": "1.0.0",
