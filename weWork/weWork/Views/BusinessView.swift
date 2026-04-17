@@ -66,7 +66,7 @@ struct BusinessView: View {
         }
         .sheet(isPresented: $showSalesReport) {
             NavigationStack {
-                SalesReportView()
+                SalesView()
                     .environmentObject(authViewLogic)
             }
         }
