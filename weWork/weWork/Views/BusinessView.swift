@@ -11,7 +11,9 @@ import UIKit
 struct BusinessView: View {
     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
     @State private var showTeam = false
-    @State private var showRota = false  // Add this line
+    @State private var showRota = false  
+    @State private var showSalesReport = false
+    @State private var showBookingInsights = false
 
     private var formattedDate: String {
         let formatter = DateFormatter()
@@ -56,9 +58,21 @@ struct BusinessView: View {
                     .environmentObject(authViewLogic)
             }
         }
-        .sheet(isPresented: $showRota) {  // Add this sheet
+        .sheet(isPresented: $showRota) {  
             NavigationStack {
                 ManageRotaView()
+                    .environmentObject(authViewLogic)
+            }
+        }
+        .sheet(isPresented: $showSalesReport) {
+            NavigationStack {
+                SalesReportView()
+                    .environmentObject(authViewLogic)
+            }
+        }
+        .sheet(isPresented: $showBookingInsights) {
+            NavigationStack {
+                BookingInsightsView()
                     .environmentObject(authViewLogic)
             }
         }
@@ -71,9 +85,14 @@ struct BusinessView: View {
                 showTeam = true
             }
             WeWorkActionButton(title: "Rotas") { 
-                showRota = true  // Update this line
+                showRota = true  
             }
-            WeWorkActionButton(title: "Sales Report") { }
+            WeWorkActionButton(title: "Sales Report") { 
+                showSalesReport = true
+            }
+            WeWorkActionButton(title: "Booking Insights") { 
+                showBookingInsights = true
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(24)
