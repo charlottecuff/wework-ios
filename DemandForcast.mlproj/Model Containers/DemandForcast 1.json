@@ -1,0 +1,315 @@
+{
+  "activityEntities" : [
+    "experimentCreated",
+    [
+      {
+        "createdDate" : "2026-04-21T14:03:14Z",
+        "event" : "experimentCreated",
+        "id" : "C62AE78C-9A98-4CA5-AC97-8F560710430E",
+        "subtitle" : "DemandForcast 1",
+        "title" : "Model Source Created"
+      }
+    ],
+    "trainingDataAdded",
+    [
+      {
+        "createdDate" : "2026-04-21T14:08:44Z",
+        "event" : "trainingDataAdded",
+        "id" : "D5CEE051-2DDB-406E-9D51-C280C3ED3453",
+        "subtitle" : "demand_dataset.csv",
+        "title" : "Training Data Added"
+      }
+    ],
+    "trainingStarted",
+    [
+      {
+        "createdDate" : "2026-04-21T14:11:44Z",
+        "event" : "trainingStarted",
+        "id" : "CC5B7DBE-E74A-403D-827C-5C3C12714583",
+        "subtitle" : "DemandForcast 1",
+        "title" : "Training Started"
+      }
+    ],
+    "trainingFinished",
+    [
+      {
+        "createdDate" : "2026-04-21T14:11:45Z",
+        "event" : "trainingFinished",
+        "id" : "F8DC6B61-7E12-4106-B889-2F9139C19209",
+        "subtitle" : "DemandForcast 1",
+        "title" : "Training Completed"
+      }
+    ]
+  ],
+  "contentDataResult" : {
+    "createdDate" : "2026-04-21T14:05:02Z"
+  },
+  "createdDate" : "2026-04-21T14:03:14Z",
+  "evaluationContainerEntity" : {
+    "createdDate" : "2026-04-21T14:11:45Z",
+    "evaluationEntities" : [
+      {
+        "analysedDataType" : "none",
+        "createdDate" : "2026-04-21T14:11:45Z",
+        "dataResult" : {
+
+        },
+        "id" : "39e36d30-a395-4e05-8ff2-6370813a5fa9"
+      }
+    ],
+    "id" : "314cb1bf-f36d-4f05-b449-a643f6e83e3b",
+    "modifiedDate" : "2026-04-21T14:11:45Z",
+    "previewType" : "tabularRegressor",
+    "testingEvaluationEntity" : {
+      "analysedDataType" : "none",
+      "createdDate" : "2026-04-21T14:03:14Z",
+      "dataResult" : {
+        "createdDate" : "2026-04-21T14:05:02Z"
+      },
+      "id" : "8d501505-d20c-46e3-93e7-6544cc11dafd"
+    },
+    "trainingEvaluationEntity" : {
+      "analysedDataType" : "none",
+      "createdDate" : "2026-04-21T14:03:14Z",
+      "dataResult" : {
+        "createdDate" : "2026-04-21T14:05:02Z",
+        "dataAnalysis" : {
+          "classifierAnalysis" : {
+
+          },
+          "issues" : [
+            {
+              "description" : "Data has 3256 rows",
+              "severity" : "info"
+            }
+          ],
+          "objectDetectorAnalysis" : {
+            "details" : {
+
+            }
+          },
+          "summary" : {
+            "canUseValidation" : 1,
+            "maximum" : 25,
+            "minimum" : 1,
+            "sampleCount" : 3256
+          }
+        },
+        "dataSourceID" : "2E87F4D0-7BF1-40F9-9001-E4654FC7EBB9",
+        "dataURL" : "file:///Users/charlotte/Downloads/demand_dataset.csv",
+        "itemsCount" : 3256
+      },
+      "dataSourceID" : "2E87F4D0-7BF1-40F9-9001-E4654FC7EBB9",
+      "evaluationResult" : {
+        "generalRegressor" : {
+          "maximumError" : 10.699389457702637,
+          "rootMeanSquaredError" : 2.2388307179036264
+        }
+      },
+      "id" : "675831c3-e4ad-42db-a2b4-74ea9aa4832f"
+    },
+    "validationEvaluationEntity" : {
+      "analysedDataType" : "auto",
+      "createdDate" : "2026-04-21T14:03:14Z",
+      "dataResult" : {
+        "createdDate" : "2026-04-21T14:05:02Z"
+      },
+      "evaluationResult" : {
+        "generalRegressor" : {
+          "maximumError" : 10.209737777709961,
+          "rootMeanSquaredError" : 2.465290367397087
+        }
+      },
+      "id" : "ae12ba18-2c34-4472-b731-96e74675811d"
+    }
+  },
+  "evaluationEntity" : {
+    "analysedDataType" : "none",
+    "dataResult" : {
+
+    },
+    "id" : "eb1c87c9-74d9-4a37-9a2f-4cec83f4702e"
+  },
+  "evaluationState" : "uninitialized",
+  "id" : "E147FDAC-C706-49F6-B40C-8BDB65E5CF96",
+  "modelEntity" : {
+    "createdDate" : "2026-04-21T14:03:14Z",
+    "experimentID" : "E147FDAC-C706-49F6-B40C-8BDB65E5CF96",
+    "id" : "D38BD3EA-D6FC-45FC-9ED9-906531539C10",
+    "modelURL" : "Models/DemandForcast%201.mlmodel",
+    "modifiedDate" : "2026-04-21T14:03:14Z",
+    "title" : "",
+    "version" : "1.0"
+  },
+  "modifiedDate" : "2026-04-21T14:11:45Z",
+  "preferredFilename" : "DemandForcast 1",
+  "settingEntity" : {
+    "algorithmType" : "maxEnt",
+    "augmentations" : [
+
+    ],
+    "featureNames" : [
+      "year",
+      "month",
+      "day",
+      "dayOfWeek",
+      "hour",
+      "isWeekend",
+      "weekOfYear"
+    ],
+    "generalRegressorType" : {
+      "auto" : {
+
+      }
+    },
+    "handActionClassifierAugmentations" : [
+
+    ],
+    "handPoseClassifierAugmentations" : [
+
+    ],
+    "harVideoAugmentations" : 0,
+    "seedType" : "default",
+    "styleTransferAlgorithmType" : "image",
+    "suggestedColumnTypes" : [
+      "Int",
+      "Int",
+      "Int",
+      "Int",
+      "Int",
+      "Int",
+      "Int",
+      "Int"
+    ],
+    "suggestedColumnValues" : [
+      "2,025, 2,025, 2,025, 2,025, 2,025, 2,025, 2,025, 2,025, 2,025, 2,025, 2,026, 2,026, 2,026, 2,025, 2,025, 2,025, 2,025, 2,025, 2,026, 2,025, 2,026, 2,025, 2,025, 2,025, 2,026, 2,025, 2,026, 2,025, 2,025, 2,025",
+      "10, 4, 9, 11, 6, 4, 10, 11, 9, 11, 1, 1, 1, 8, 7, 6, 11, 6, 1, 10, 1, 12, 9, 12, 1, 12, 1, 6, 8, 11",
+      "30, 16, 7, 25, 13, 22, 1, 24, 20, 7, 5, 28, 10, 10, 8, 8, 18, 2, 12, 21, 29, 20, 21, 28, 2, 25, 27, 20, 5, 8",
+      "5, 4, 1, 3, 6, 3, 4, 2, 7, 6, 2, 4, 7, 1, 3, 1, 3, 2, 2, 3, 5, 7, 1, 1, 6, 5, 3, 6, 3, 7",
+      "18, 21, 13, 21, 13, 21, 20, 21, 20, 22, 21, 21, 16, 14, 21, 18, 21, 14, 15, 22, 12, 20, 16, 20, 20, 16, 22, 10, 22, 19",
+      "0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1",
+      "44, 16, 36, 48, 24, 17, 40, 48, 38, 45, 2, 5, 2, 32, 28, 23, 47, 23, 3, 43, 5, 51, 38, 52, 1, 52, 5, 25, 32, 45",
+      "6, 8, 13, 1, 15, 8, 5, 2, 25, 1, 3, 5, 1, 11, 8, 4, 3, 14, 1, 1, 6, 14, 5, 21, 10, 1, 1, 2, 2, 18"
+    ],
+    "suggestedColumns" : [
+      "year",
+      "month",
+      "day",
+      "dayOfWeek",
+      "hour",
+      "isWeekend",
+      "weekOfYear",
+      "bookingCount"
+    ],
+    "targetColumn" : "bookingCount",
+    "taskType" : "generalRegresor",
+    "transferLearningEmbeddingType" : "dynamic"
+  },
+  "snapshotRole" : {
+    "withoutSnapshots" : 0
+  },
+  "state" : "trained",
+  "title" : "DemandForcast 1",
+  "trainingEntity" : {
+    "analysedDataType" : "datasource",
+    "checkpointMetrics" : {
+
+    },
+    "dataResult" : {
+      "columnTypes" : [
+        "Int",
+        "Int",
+        "Int",
+        "Int",
+        "Int",
+        "Int",
+        "Int",
+        "Int"
+      ],
+      "columnValues" : [
+        "2,025, 2,025, 2,025, 2,025, 2,025, 2,025, 2,025, 2,025, 2,025, 2,025, 2,026, 2,026, 2,026, 2,025, 2,025, 2,025, 2,025, 2,025, 2,026, 2,025, 2,026, 2,025, 2,025, 2,025, 2,026, 2,025, 2,026, 2,025, 2,025, 2,025",
+        "10, 4, 9, 11, 6, 4, 10, 11, 9, 11, 1, 1, 1, 8, 7, 6, 11, 6, 1, 10, 1, 12, 9, 12, 1, 12, 1, 6, 8, 11",
+        "30, 16, 7, 25, 13, 22, 1, 24, 20, 7, 5, 28, 10, 10, 8, 8, 18, 2, 12, 21, 29, 20, 21, 28, 2, 25, 27, 20, 5, 8",
+        "5, 4, 1, 3, 6, 3, 4, 2, 7, 6, 2, 4, 7, 1, 3, 1, 3, 2, 2, 3, 5, 7, 1, 1, 6, 5, 3, 6, 3, 7",
+        "18, 21, 13, 21, 13, 21, 20, 21, 20, 22, 21, 21, 16, 14, 21, 18, 21, 14, 15, 22, 12, 20, 16, 20, 20, 16, 22, 10, 22, 19",
+        "0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1",
+        "44, 16, 36, 48, 24, 17, 40, 48, 38, 45, 2, 5, 2, 32, 28, 23, 47, 23, 3, 43, 5, 51, 38, 52, 1, 52, 5, 25, 32, 45",
+        "6, 8, 13, 1, 15, 8, 5, 2, 25, 1, 3, 5, 1, 11, 8, 4, 3, 14, 1, 1, 6, 14, 5, 21, 10, 1, 1, 2, 2, 18"
+      ],
+      "columns" : [
+        "year",
+        "month",
+        "day",
+        "dayOfWeek",
+        "hour",
+        "isWeekend",
+        "weekOfYear",
+        "bookingCount"
+      ],
+      "createdDate" : "2026-04-21T14:05:02Z",
+      "dataAnalysis" : {
+        "classifierAnalysis" : {
+
+        },
+        "issues" : [
+          {
+            "description" : "Data has 3256 rows",
+            "severity" : "info"
+          }
+        ],
+        "objectDetectorAnalysis" : {
+          "details" : {
+
+          }
+        },
+        "summary" : {
+          "canUseValidation" : 1,
+          "maximum" : 25,
+          "minimum" : 1,
+          "sampleCount" : 3256
+        }
+      },
+      "dataSourceID" : "2E87F4D0-7BF1-40F9-9001-E4654FC7EBB9",
+      "dataURL" : "file:///Users/charlotte/Downloads/demand_dataset.csv",
+      "itemsCount" : 3256
+    },
+    "dataSourceID" : "2E87F4D0-7BF1-40F9-9001-E4654FC7EBB9",
+    "featureExtractionCheckpointMayBeAvailable" : false,
+    "finishTime" : "2026-04-21T14:11:45Z",
+    "progress" : [
+
+    ],
+    "snapshottableCheckpoints" : {
+
+    },
+    "startTime" : "2026-04-21T14:11:44Z",
+    "trainingAccuracy" : 2.2388307179036264,
+    "trainingResults" : {
+      "generalRegressor" : {
+        "maximumError" : 10.699389457702637,
+        "rootMeanSquaredError" : 2.2388307179036264
+      }
+    },
+    "validationAccuracy" : 2.465290367397087,
+    "validationResults" : {
+      "generalRegressor" : {
+        "maximumError" : 10.209737777709961,
+        "rootMeanSquaredError" : 2.465290367397087
+      }
+    }
+  },
+  "validationEntity" : {
+    "analysedDataType" : "auto",
+    "dataResult" : {
+      "createdDate" : "2026-04-21T14:05:02Z"
+    },
+    "splitOptions" : {
+      "strategy" : {
+        "automatic" : {
+
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

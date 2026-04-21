@@ -1,0 +1,29 @@
+{
+  "activityEntities" : [
+    "projectCreated",
+    [
+      {
+        "createdDate" : "2026-04-21T14:03:13Z",
+        "event" : "projectCreated",
+        "id" : "519B251C-1D4E-40FC-A744-37053B2E7118",
+        "subtitle" : "DemandForcast",
+        "title" : "Project Created"
+      }
+    ]
+  ],
+  "authorName" : "Charlotte ",
+  "createdDate" : "2026-04-21T14:03:13Z",
+  "description" : "",
+  "id" : "D3EACC08-4D52-4A22-A4DC-1F04AA304C4C",
+  "license" : "",
+  "location" : "",
+  "modifiedDate" : "2026-04-21T14:03:13Z",
+  "projectName" : "DemandForcast",
+  "settingsEntity" : {
+    "snapshotOnExtendTraining" : true,
+    "snapshotOnResumeTraining" : false
+  },
+  "taskType" : "generalRegresor",
+  "title" : "Tabular Regression",
+  "version" : "1.1"
+}

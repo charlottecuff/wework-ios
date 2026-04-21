@@ -1,0 +1,41 @@
+{
+  "activityEntities" : [
+    "dataSourceTrainingStarted",
+    [
+      {
+        "createdDate" : "2026-04-21T14:11:44Z",
+        "event" : "dataSourceTrainingStarted",
+        "id" : "A5B74C7F-8A85-4241-BE5E-ED3E13F37CFA",
+        "subtitle" : "DemandForcast 1",
+        "title" : "Used By"
+      }
+    ],
+    "dataSourceMetrics",
+    [
+      {
+        "createdDate" : "2026-04-21T14:11:44Z",
+        "event" : "dataSourceMetrics",
+        "id" : "5AF4B543-3D1C-4192-A09F-6EB24965013B",
+        "subtitle" : "3,256 Items",
+        "title" : "Data Summary"
+      }
+    ]
+  ],
+  "createdDate" : "2026-04-21T14:05:02Z",
+  "dataPathRelativeToProjectURL" : "../../../../../Downloads/demand_dataset.csv/",
+  "dataResult" : {
+    "createdDate" : "2026-04-21T14:05:02Z",
+    "dataSourceID" : "2E87F4D0-7BF1-40F9-9001-E4654FC7EBB9",
+    "dataURL" : "file:///Users/charlotte/Downloads/demand_dataset.csv"
+  },
+  "dataURL" : "file:///Users/charlotte/Downloads/demand_dataset.csv",
+  "experimentIDs" : [
+    "E147FDAC-C706-49F6-B40C-8BDB65E5CF96"
+  ],
+  "id" : "2E87F4D0-7BF1-40F9-9001-E4654FC7EBB9",
+  "modifiedDate" : "2026-04-21T14:11:44Z",
+  "pathType" : 0,
+  "preferredFilename" : "demand_dataset.csv",
+  "title" : "demand_dataset.csv",
+  "version" : "1.0"
+}
