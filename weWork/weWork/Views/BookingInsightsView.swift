@@ -11,6 +11,9 @@ import Charts
 struct BookingInsightsView: View {
     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
     @StateObject private var bookingManager = BookingManager()
+    @State private var exportedURLs: [URL] = []
+    @State private var showShareSheet = false
+    @State private var isExporting = false
     
     @State private var selectedPeriod: TimePeriod = .last30Days
     
@@ -60,7 +63,72 @@ struct BookingInsightsView: View {
         }
         .onAppear {
             fetchBookingData()
+            
+            // Debug logging to test that it gets seeder data from firebase correctly
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                print("=== BOOKING DEBUG ===")
+                print("Total bookings fetched: \(bookingManager.bookings.count)")
+                print("Loading: \(bookingManager.isLoading)")
+                print("Error: \(bookingManager.errorMessage ?? "None")")
+                
+                if let first = bookingManager.bookings.first {
+                    print("Sample booking: \(first.numberOfPeople) people, £\(first.totalBill)")
+                }
+                print("====================")
+            }
         }
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    isExporting = true
+                    Task {
+                        do {
+                            let urls = try await bookingManager.exportAllDatasetsForML()
+                            await MainActor.run {
+                                exportedURLs = urls
+                                showShareSheet = true
+                                isExporting = false
+                            }
+                        } catch {
+                            print("Export failed: \(error)")
+                            await MainActor.run {
+                                isExporting = false
+                            }
+                        }
+                    }
+                } label: {
+                    if isExporting {
+                        ProgressView()
+                            .tint(.white)
+                    } else {
+                        VStack(spacing: 2) {
+                            Image(systemName: "square.and.arrow.up")
+                            Text("Export")
+                                .font(.caption2)
+                        }
+                        .foregroundColor(.white)
+                    }
+                }
+            }
+        }
+        .sheet(isPresented: $showShareSheet) {
+            ShareView(urls: exportedURLs)
+        }
+    }
+    
+    //  - Share Sheet Wrapper
+    struct ShareView: UIViewControllerRepresentable {
+        let urls: [URL]
+        
+        func makeUIViewController(context: Context) -> UIActivityViewController {
+            let controller = UIActivityViewController(
+                activityItems: urls,
+                applicationActivities: nil
+            )
+            return controller
+        }
+        
+        func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
     }
     
     // - Booking Overview Card

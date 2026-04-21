@@ -27,7 +27,8 @@ struct WeWorkPrimaryButton: View {
                     .fontWeight(.semibold)
             }
         }
-        .background(Color(red: 128/255, green: 197/255, blue: 190/255))
+        //.background(Color(red: 128/255, green: 197/255, blue: 190/255))
+        .background(Color(red: 255/255, green: 149/255, blue: 0/255).opacity(0.3))
         .cornerRadius(8)
         .disabled(isLoading)
     }

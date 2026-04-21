@@ -42,6 +42,18 @@ struct BusinessView: View {
                 // top bar
                 WeWorkTopbar(showBackButton: false, notificationCount: 2)
                     .environmentObject(authViewLogic)
+                Spacer()
+                Image("WeWorkLogo")
+                    .scaledToFit()
+                    .frame(height: 80)
+                    .padding(.top, 20)
+            
+                Spacer()
+                
+                // weekly overview card
+                weeklyOverviewCard
+                    .padding(.horizontal, 24)
+                    .padding(.top, 20)
                 
                 Spacer()
                 
@@ -49,7 +61,6 @@ struct BusinessView: View {
                 actionButtons
                     .padding(.horizontal, 24)
                     .padding(.bottom, 100)
-                
             }
         }
         .sheet(isPresented: $showTeam) {              
@@ -96,9 +107,10 @@ struct BusinessView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(24)
-        .background(Color(red: 90/255, green: 155/255, blue: 122/255).opacity(0.3))
+        //.background(Color(red: 90/255, green: 155/255, blue: 122/255).opacity(0.3))
+        .background(Color(red: 15/255, green: 47/255, blue: 75/255).opacity(0.3))
         .cornerRadius(16)
-        .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
+        .shadow(color: .black.opacity(0.7), radius: 8, x: 0, y: 4)
         .padding(.horizontal, 5)
         .padding(.bottom, -10)
     }
@@ -106,7 +118,56 @@ struct BusinessView: View {
     private var firstName: String {
         return authViewLogic.currentUserFirstName
     }
+    private func miniStatBox(icon: String, value: String, label: String) -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: icon)
+                .foregroundColor(.white)
+                .font(.caption)
+            
+            Text(value)
+                .font(.title3)
+                .fontWeight(.bold)
+                .foregroundColor(.white)
+            
+            Text(label)
+                .font(.caption2)
+                .foregroundColor(.white.opacity(0.7))
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .background(Color.black.opacity(0.2))
+        .cornerRadius(12)
+    }
+
+    private var weeklyOverviewCard: some View {
+    VStack(spacing: 12) {
+        HStack {
+            Text("THIS WEEK")
+                .font(.caption)
+                .foregroundColor(.white.opacity(0.7))
+            
+            Spacer()
+            
+            Text(formattedDate)
+                .font(.caption)
+                .foregroundColor(.white.opacity(0.5))
+        }
+        
+        HStack(spacing: 12) {
+            miniStatBox(icon: "person.2.fill", value: "12", label: "Staff")
+            miniStatBox(icon: "calendar.badge.clock", value: "480", label: "Hours")
+            miniStatBox(icon: "calendar.badge.checkmark", value: "156", label: "Bookings")
+        }
+    }
+    .padding(16)
+    .background(Color.white.opacity(0.1))
+    .cornerRadius(16)
 }
+
+}
+
+
+
 
 #Preview {
     BusinessView()
