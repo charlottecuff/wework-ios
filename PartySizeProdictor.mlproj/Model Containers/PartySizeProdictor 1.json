@@ -1,0 +1,294 @@
+{
+  "activityEntities" : [
+    "trainingDataAdded",
+    [
+      {
+        "createdDate" : "2026-04-21T14:28:11Z",
+        "event" : "trainingDataAdded",
+        "id" : "D3826836-11D4-443F-99A6-B6139DF4A1CD",
+        "subtitle" : "partysize_dataset.csv",
+        "title" : "Training Data Added"
+      }
+    ],
+    "trainingStarted",
+    [
+      {
+        "createdDate" : "2026-04-21T14:28:27Z",
+        "event" : "trainingStarted",
+        "id" : "56C95E7A-D619-466E-8A6E-FDC72467B98B",
+        "subtitle" : "PartySizeProdictor 1",
+        "title" : "Training Started"
+      }
+    ],
+    "experimentCreated",
+    [
+      {
+        "createdDate" : "2026-04-21T14:28:07Z",
+        "event" : "experimentCreated",
+        "id" : "522CFDF0-2297-45CD-A068-AECEBD227A73",
+        "subtitle" : "PartySizeProdictor 1",
+        "title" : "Model Source Created"
+      }
+    ],
+    "trainingFinished",
+    [
+      {
+        "createdDate" : "2026-04-21T14:28:28Z",
+        "event" : "trainingFinished",
+        "id" : "AC7C6434-2A11-49F5-90CE-A36BCA75E2FB",
+        "subtitle" : "PartySizeProdictor 1",
+        "title" : "Training Completed"
+      }
+    ]
+  ],
+  "contentDataResult" : {
+    "createdDate" : "2026-04-21T14:28:11Z"
+  },
+  "createdDate" : "2026-04-21T14:28:07Z",
+  "evaluationContainerEntity" : {
+    "createdDate" : "2026-04-21T14:28:28Z",
+    "evaluationEntities" : [
+      {
+        "analysedDataType" : "none",
+        "createdDate" : "2026-04-21T14:28:28Z",
+        "dataResult" : {
+
+        },
+        "id" : "b4830152-4ec4-4f33-b2d3-f721f8c8c72b"
+      }
+    ],
+    "id" : "4072dd58-9d29-4a7c-be57-9ffb963cffee",
+    "modifiedDate" : "2026-04-21T14:28:28Z",
+    "previewType" : "tabularRegressor",
+    "testingEvaluationEntity" : {
+      "analysedDataType" : "none",
+      "createdDate" : "2026-04-21T14:28:07Z",
+      "dataResult" : {
+        "createdDate" : "2026-04-21T14:28:11Z"
+      },
+      "id" : "a1091e29-6e22-491b-926b-310ff8b970bd"
+    },
+    "trainingEvaluationEntity" : {
+      "analysedDataType" : "none",
+      "createdDate" : "2026-04-21T14:28:07Z",
+      "dataResult" : {
+        "createdDate" : "2026-04-21T14:28:11Z",
+        "dataAnalysis" : {
+          "classifierAnalysis" : {
+
+          },
+          "issues" : [
+            {
+              "description" : "Data has 20000 rows",
+              "severity" : "info"
+            }
+          ],
+          "objectDetectorAnalysis" : {
+            "details" : {
+
+            }
+          },
+          "summary" : {
+            "canUseValidation" : 1,
+            "maximum" : 20,
+            "minimum" : 2,
+            "sampleCount" : 20000
+          }
+        },
+        "dataSourceID" : "E39B3868-6184-4ACF-BFF0-540DEED988DF",
+        "dataURL" : "file:///Users/charlotte/Downloads/partysize_dataset.csv",
+        "itemsCount" : 20000
+      },
+      "dataSourceID" : "E39B3868-6184-4ACF-BFF0-540DEED988DF",
+      "evaluationResult" : {
+        "generalRegressor" : {
+          "maximumError" : 16.00443387031555,
+          "rootMeanSquaredError" : 3.310746634202461
+        }
+      },
+      "id" : "117efebb-0165-43d5-a49b-0c73384fafa1"
+    },
+    "validationEvaluationEntity" : {
+      "analysedDataType" : "auto",
+      "createdDate" : "2026-04-21T14:28:07Z",
+      "dataResult" : {
+        "createdDate" : "2026-04-21T14:28:11Z"
+      },
+      "evaluationResult" : {
+        "generalRegressor" : {
+          "maximumError" : 15.81550407409668,
+          "rootMeanSquaredError" : 3.213635392406448
+        }
+      },
+      "id" : "1ae9cf26-5ca5-4b90-afbd-7e93e06cd27f"
+    }
+  },
+  "evaluationEntity" : {
+    "analysedDataType" : "none",
+    "dataResult" : {
+
+    },
+    "id" : "a2455581-5679-4869-af1f-1e2b893f4a4d"
+  },
+  "evaluationState" : "uninitialized",
+  "id" : "308A1B4A-734F-4D38-9F55-5D2A5375179B",
+  "modelEntity" : {
+    "createdDate" : "2026-04-21T14:28:07Z",
+    "experimentID" : "308A1B4A-734F-4D38-9F55-5D2A5375179B",
+    "id" : "AA5B7A07-E7B3-418E-A9E4-79C600792CFB",
+    "modelURL" : "Models/PartySizeProdictor%201.mlmodel",
+    "modifiedDate" : "2026-04-21T14:28:07Z",
+    "title" : "",
+    "version" : "1.0"
+  },
+  "modifiedDate" : "2026-04-21T14:28:28Z",
+  "preferredFilename" : "PartySizeProdictor 1",
+  "settingEntity" : {
+    "algorithmType" : "maxEnt",
+    "augmentations" : [
+
+    ],
+    "featureNames" : [
+      "dayOfWeek",
+      "hour",
+      "isWeekend",
+      "timeSlot"
+    ],
+    "generalRegressorType" : {
+      "auto" : {
+
+      }
+    },
+    "handActionClassifierAugmentations" : [
+
+    ],
+    "handPoseClassifierAugmentations" : [
+
+    ],
+    "harVideoAugmentations" : 0,
+    "seedType" : "default",
+    "styleTransferAlgorithmType" : "image",
+    "suggestedColumnTypes" : [
+      "Int",
+      "Int",
+      "Int",
+      "String",
+      "Int"
+    ],
+    "suggestedColumnValues" : [
+      "4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4",
+      "11, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 14, 14, 14, 14, 16, 16, 17, 18, 19, 19, 19",
+      "0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0",
+      "lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, dinner, dinner, dinner, dinner, dinner, dinner, dinner",
+      "2, 2, 3, 2, 5, 2, 2, 3, 7, 6, 3, 4, 6, 6, 2, 6, 4, 2, 3, 5, 11, 2, 19, 12, 5, 2, 6, 5, 2, 6"
+    ],
+    "suggestedColumns" : [
+      "dayOfWeek",
+      "hour",
+      "isWeekend",
+      "timeSlot",
+      "numberOfPeople"
+    ],
+    "targetColumn" : "numberOfPeople",
+    "taskType" : "generalRegresor",
+    "transferLearningEmbeddingType" : "dynamic"
+  },
+  "snapshotRole" : {
+    "withoutSnapshots" : 0
+  },
+  "state" : "trained",
+  "title" : "PartySizeProdictor 1",
+  "trainingEntity" : {
+    "analysedDataType" : "datasource",
+    "checkpointMetrics" : {
+
+    },
+    "dataResult" : {
+      "columnTypes" : [
+        "Int",
+        "Int",
+        "Int",
+        "String",
+        "Int"
+      ],
+      "columnValues" : [
+        "4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4",
+        "11, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 14, 14, 14, 14, 16, 16, 17, 18, 19, 19, 19",
+        "0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0",
+        "lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, dinner, dinner, dinner, dinner, dinner, dinner, dinner",
+        "2, 2, 3, 2, 5, 2, 2, 3, 7, 6, 3, 4, 6, 6, 2, 6, 4, 2, 3, 5, 11, 2, 19, 12, 5, 2, 6, 5, 2, 6"
+      ],
+      "columns" : [
+        "dayOfWeek",
+        "hour",
+        "isWeekend",
+        "timeSlot",
+        "numberOfPeople"
+      ],
+      "createdDate" : "2026-04-21T14:28:11Z",
+      "dataAnalysis" : {
+        "classifierAnalysis" : {
+
+        },
+        "issues" : [
+          {
+            "description" : "Data has 20000 rows",
+            "severity" : "info"
+          }
+        ],
+        "objectDetectorAnalysis" : {
+          "details" : {
+
+          }
+        },
+        "summary" : {
+          "canUseValidation" : 1,
+          "maximum" : 20,
+          "minimum" : 2,
+          "sampleCount" : 20000
+        }
+      },
+      "dataSourceID" : "E39B3868-6184-4ACF-BFF0-540DEED988DF",
+      "dataURL" : "file:///Users/charlotte/Downloads/partysize_dataset.csv",
+      "itemsCount" : 20000
+    },
+    "dataSourceID" : "E39B3868-6184-4ACF-BFF0-540DEED988DF",
+    "featureExtractionCheckpointMayBeAvailable" : false,
+    "finishTime" : "2026-04-21T14:28:28Z",
+    "progress" : [
+
+    ],
+    "snapshottableCheckpoints" : {
+
+    },
+    "startTime" : "2026-04-21T14:28:27Z",
+    "trainingAccuracy" : 3.310746634202461,
+    "trainingResults" : {
+      "generalRegressor" : {
+        "maximumError" : 16.00443387031555,
+        "rootMeanSquaredError" : 3.310746634202461
+      }
+    },
+    "validationAccuracy" : 3.213635392406448,
+    "validationResults" : {
+      "generalRegressor" : {
+        "maximumError" : 15.81550407409668,
+        "rootMeanSquaredError" : 3.213635392406448
+      }
+    }
+  },
+  "validationEntity" : {
+    "analysedDataType" : "auto",
+    "dataResult" : {
+      "createdDate" : "2026-04-21T14:28:11Z"
+    },
+    "splitOptions" : {
+      "strategy" : {
+        "automatic" : {
+
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

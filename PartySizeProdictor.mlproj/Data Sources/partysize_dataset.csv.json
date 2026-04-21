@@ -1,0 +1,41 @@
+{
+  "activityEntities" : [
+    "dataSourceMetrics",
+    [
+      {
+        "createdDate" : "2026-04-21T14:28:27Z",
+        "event" : "dataSourceMetrics",
+        "id" : "FF0EA718-8240-483C-9C4B-E19EEEDB48CD",
+        "subtitle" : "20,000 Items",
+        "title" : "Data Summary"
+      }
+    ],
+    "dataSourceTrainingStarted",
+    [
+      {
+        "createdDate" : "2026-04-21T14:28:27Z",
+        "event" : "dataSourceTrainingStarted",
+        "id" : "AB0C50EA-AB4B-42D7-BA14-C361C69B6F42",
+        "subtitle" : "PartySizeProdictor 1",
+        "title" : "Used By"
+      }
+    ]
+  ],
+  "createdDate" : "2026-04-21T14:28:11Z",
+  "dataPathRelativeToProjectURL" : "../../../../../Downloads/partysize_dataset.csv/",
+  "dataResult" : {
+    "createdDate" : "2026-04-21T14:28:11Z",
+    "dataSourceID" : "E39B3868-6184-4ACF-BFF0-540DEED988DF",
+    "dataURL" : "file:///Users/charlotte/Downloads/partysize_dataset.csv"
+  },
+  "dataURL" : "file:///Users/charlotte/Downloads/partysize_dataset.csv",
+  "experimentIDs" : [
+    "308A1B4A-734F-4D38-9F55-5D2A5375179B"
+  ],
+  "id" : "E39B3868-6184-4ACF-BFF0-540DEED988DF",
+  "modifiedDate" : "2026-04-21T14:28:27Z",
+  "pathType" : 0,
+  "preferredFilename" : "partysize_dataset.csv",
+  "title" : "partysize_dataset.csv",
+  "version" : "1.0"
+}

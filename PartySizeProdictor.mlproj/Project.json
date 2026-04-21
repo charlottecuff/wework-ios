@@ -1,0 +1,29 @@
+{
+  "activityEntities" : [
+    "projectCreated",
+    [
+      {
+        "createdDate" : "2026-04-21T14:28:06Z",
+        "event" : "projectCreated",
+        "id" : "F6A2BD3C-C8EB-421F-800C-652E7275001A",
+        "subtitle" : "PartySizeProdictor",
+        "title" : "Project Created"
+      }
+    ]
+  ],
+  "authorName" : "Charlotte ",
+  "createdDate" : "2026-04-21T14:28:06Z",
+  "description" : "",
+  "id" : "BC19D208-47DB-43DB-B4E2-614EB99868FC",
+  "license" : "",
+  "location" : "",
+  "modifiedDate" : "2026-04-21T14:28:06Z",
+  "projectName" : "PartySizeProdictor",
+  "settingsEntity" : {
+    "snapshotOnExtendTraining" : true,
+    "snapshotOnResumeTraining" : false
+  },
+  "taskType" : "generalRegresor",
+  "title" : "Tabular Regression",
+  "version" : "1.1"
+}
