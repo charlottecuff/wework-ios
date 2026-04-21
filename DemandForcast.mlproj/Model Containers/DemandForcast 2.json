@@ -1,0 +1,130 @@
+{
+  "activityEntities" : [
+    "experimentCreated",
+    [
+      {
+        "createdDate" : "2026-04-21T14:25:10Z",
+        "event" : "experimentCreated",
+        "id" : "54231B9E-23C8-4173-A849-67C1C032692E",
+        "subtitle" : "DemandForcast 2",
+        "title" : "Model Source Created"
+      }
+    ]
+  ],
+  "contentDataResult" : {
+
+  },
+  "createdDate" : "2026-04-21T14:25:10Z",
+  "evaluationContainerEntity" : {
+    "createdDate" : "2026-04-21T14:25:10Z",
+    "evaluationEntities" : [
+
+    ],
+    "id" : "2123c3d0-9d3b-465e-9f42-91a91ed0a9fe",
+    "modifiedDate" : "2026-04-21T14:25:10Z",
+    "previewType" : "tabularRegressor",
+    "testingEvaluationEntity" : {
+      "analysedDataType" : "none",
+      "createdDate" : "2026-04-21T14:25:10Z",
+      "dataResult" : {
+
+      },
+      "id" : "a6eb9b81-03d7-484e-9b47-3c2f2c5c660f"
+    },
+    "trainingEvaluationEntity" : {
+      "analysedDataType" : "none",
+      "createdDate" : "2026-04-21T14:25:10Z",
+      "dataResult" : {
+
+      },
+      "id" : "6b9e14b7-a0a4-4528-a9cb-ff3583b86a30"
+    },
+    "validationEvaluationEntity" : {
+      "analysedDataType" : "none",
+      "createdDate" : "2026-04-21T14:25:10Z",
+      "dataResult" : {
+
+      },
+      "id" : "692953cf-9265-4d1f-b6ba-68e66b88f274"
+    }
+  },
+  "evaluationEntity" : {
+    "analysedDataType" : "none",
+    "dataResult" : {
+
+    },
+    "id" : "f6d06a3f-fe0c-4371-9036-1a09b15cb099"
+  },
+  "evaluationState" : "uninitialized",
+  "id" : "D1A8A9A7-0F2D-40BA-B22E-F195E17E464C",
+  "modelEntity" : {
+    "createdDate" : "2026-04-21T14:25:10Z",
+    "experimentID" : "D1A8A9A7-0F2D-40BA-B22E-F195E17E464C",
+    "id" : "A37899CD-B7BC-4650-A18A-9AC1A36B8E0C",
+    "modifiedDate" : "2026-04-21T14:25:10Z",
+    "title" : "",
+    "version" : "1.0"
+  },
+  "modifiedDate" : "2026-04-21T14:25:10Z",
+  "preferredFilename" : "DemandForcast 2",
+  "settingEntity" : {
+    "algorithmType" : "maxEnt",
+    "augmentations" : [
+
+    ],
+    "featureNames" : [
+
+    ],
+    "generalRegressorType" : {
+      "auto" : {
+
+      }
+    },
+    "handActionClassifierAugmentations" : [
+
+    ],
+    "handPoseClassifierAugmentations" : [
+
+    ],
+    "harVideoAugmentations" : 0,
+    "seedType" : "default",
+    "styleTransferAlgorithmType" : "image",
+    "taskType" : "generalRegresor",
+    "transferLearningEmbeddingType" : "dynamic"
+  },
+  "snapshotRole" : {
+    "withoutSnapshots" : 0
+  },
+  "state" : "uninitialized",
+  "title" : "DemandForcast 2",
+  "trainingEntity" : {
+    "analysedDataType" : "choose",
+    "checkpointMetrics" : {
+
+    },
+    "dataResult" : {
+
+    },
+    "featureExtractionCheckpointMayBeAvailable" : false,
+    "progress" : [
+
+    ],
+    "snapshottableCheckpoints" : {
+
+    }
+  },
+  "validationEntity" : {
+    "analysedDataType" : "auto",
+    "dataResult" : {
+
+    },
+    "splitOptions" : {
+      "strategy" : {
+        "automatic" : {
+
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

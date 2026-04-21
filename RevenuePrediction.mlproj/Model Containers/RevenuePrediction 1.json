@@ -1,0 +1,317 @@
+{
+  "activityEntities" : [
+    "trainingStarted",
+    [
+      {
+        "createdDate" : "2026-04-21T14:26:43Z",
+        "event" : "trainingStarted",
+        "id" : "38B28C9B-F42D-4693-A66D-721A81325852",
+        "subtitle" : "RevenuePrediction 1",
+        "title" : "Training Started"
+      }
+    ],
+    "experimentCreated",
+    [
+      {
+        "createdDate" : "2026-04-21T14:25:47Z",
+        "event" : "experimentCreated",
+        "id" : "5945354B-2C34-4957-A32D-17188850B774",
+        "subtitle" : "RevenuePrediction 1",
+        "title" : "Model Source Created"
+      }
+    ],
+    "trainingDataAdded",
+    [
+      {
+        "createdDate" : "2026-04-21T14:25:53Z",
+        "event" : "trainingDataAdded",
+        "id" : "FDF77F1D-8EAE-4A50-98FA-1FC1E228E125",
+        "subtitle" : "revenue_dataset.csv",
+        "title" : "Training Data Added"
+      }
+    ],
+    "trainingFinished",
+    [
+      {
+        "createdDate" : "2026-04-21T14:26:44Z",
+        "event" : "trainingFinished",
+        "id" : "617A6603-3C32-44CB-85C1-6BD670434138",
+        "subtitle" : "RevenuePrediction 1",
+        "title" : "Training Completed"
+      }
+    ]
+  ],
+  "contentDataResult" : {
+    "createdDate" : "2026-04-21T14:25:53Z"
+  },
+  "createdDate" : "2026-04-21T14:25:47Z",
+  "evaluationContainerEntity" : {
+    "createdDate" : "2026-04-21T14:26:44Z",
+    "evaluationEntities" : [
+      {
+        "analysedDataType" : "none",
+        "createdDate" : "2026-04-21T14:26:44Z",
+        "dataResult" : {
+
+        },
+        "id" : "8fd690ea-f9ef-4c5a-99cd-f9f265de21fe"
+      }
+    ],
+    "id" : "19f04c90-3a09-403a-880d-c3407673e2d8",
+    "modifiedDate" : "2026-04-21T14:26:44Z",
+    "previewType" : "tabularRegressor",
+    "testingEvaluationEntity" : {
+      "analysedDataType" : "none",
+      "createdDate" : "2026-04-21T14:25:47Z",
+      "dataResult" : {
+        "createdDate" : "2026-04-21T14:25:53Z"
+      },
+      "id" : "2e7f78d3-37f4-4590-86f1-f440935851e2"
+    },
+    "trainingEvaluationEntity" : {
+      "analysedDataType" : "none",
+      "createdDate" : "2026-04-21T14:25:47Z",
+      "dataResult" : {
+        "createdDate" : "2026-04-21T14:25:53Z",
+        "dataAnalysis" : {
+          "classifierAnalysis" : {
+
+          },
+          "issues" : [
+            {
+              "description" : "Data has 20000 rows",
+              "severity" : "info"
+            }
+          ],
+          "objectDetectorAnalysis" : {
+            "details" : {
+
+            }
+          },
+          "regressorAnalysis" : {
+            "targetRange" : [
+              13,
+              1026
+            ]
+          },
+          "summary" : {
+            "canUseValidation" : 1,
+            "sampleCount" : 20000
+          }
+        },
+        "dataSourceID" : "0BC48ED1-8152-4934-908D-6114751F1F2D",
+        "dataURL" : "file:///Users/charlotte/Downloads/revenue_dataset.csv",
+        "itemsCount" : 20000,
+        "targetRange" : [
+          13,
+          1026
+        ]
+      },
+      "dataSourceID" : "0BC48ED1-8152-4934-908D-6114751F1F2D",
+      "evaluationResult" : {
+        "generalRegressor" : {
+          "maximumError" : 419.6710205078125,
+          "rootMeanSquaredError" : 37.03568175602596
+        }
+      },
+      "id" : "b191f615-957a-47a2-9e32-e5ccd8ab1fff"
+    },
+    "validationEvaluationEntity" : {
+      "analysedDataType" : "auto",
+      "createdDate" : "2026-04-21T14:25:47Z",
+      "dataResult" : {
+        "createdDate" : "2026-04-21T14:25:53Z"
+      },
+      "evaluationResult" : {
+        "generalRegressor" : {
+          "maximumError" : 429.4678698730469,
+          "rootMeanSquaredError" : 36.78610550161622
+        }
+      },
+      "id" : "14690e6e-d21e-4fa9-90c3-d9832f780d8f"
+    }
+  },
+  "evaluationEntity" : {
+    "analysedDataType" : "none",
+    "dataResult" : {
+
+    },
+    "id" : "ef46131a-074e-4bd2-8897-fffcc3960a2c"
+  },
+  "evaluationState" : "uninitialized",
+  "id" : "97BB80F4-ED74-40B7-A3BE-DBE9CD54E716",
+  "modelEntity" : {
+    "createdDate" : "2026-04-21T14:25:47Z",
+    "experimentID" : "97BB80F4-ED74-40B7-A3BE-DBE9CD54E716",
+    "id" : "E3445631-CA1D-426C-B1CE-E739DE9E2F11",
+    "modelURL" : "Models/RevenuePrediction%201.mlmodel",
+    "modifiedDate" : "2026-04-21T14:25:47Z",
+    "title" : "",
+    "version" : "1.0"
+  },
+  "modifiedDate" : "2026-04-21T14:26:44Z",
+  "preferredFilename" : "RevenuePrediction 1",
+  "settingEntity" : {
+    "algorithmType" : "maxEnt",
+    "augmentations" : [
+
+    ],
+    "featureNames" : [
+      "dayOfWeek",
+      "hour",
+      "isWeekend",
+      "timeSlot",
+      "numberOfPeople"
+    ],
+    "generalRegressorType" : {
+      "auto" : {
+
+      }
+    },
+    "handActionClassifierAugmentations" : [
+
+    ],
+    "handPoseClassifierAugmentations" : [
+
+    ],
+    "harVideoAugmentations" : 0,
+    "seedType" : "default",
+    "styleTransferAlgorithmType" : "image",
+    "suggestedColumnTypes" : [
+      "Int",
+      "Int",
+      "Int",
+      "String",
+      "Int",
+      "Double"
+    ],
+    "suggestedColumnValues" : [
+      "4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4",
+      "11, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 14, 14, 14, 14, 16, 16, 17, 18, 19, 19, 19",
+      "0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0",
+      "lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, dinner, dinner, dinner, dinner, dinner, dinner, dinner",
+      "2, 2, 3, 2, 5, 2, 2, 3, 7, 6, 3, 4, 6, 6, 2, 6, 4, 2, 3, 5, 11, 2, 19, 12, 5, 2, 6, 5, 2, 6",
+      "20.82, 34.33, 63.28, 44.49, 113.99, 29.55, 26.21, 45.30, 84.69, 105.00, 56.85, 79.14, 96.52, 117.83, 48.06, 114.02, 62.95, 34.13, 72.63, 76.12, 167.51, 37.91, 328.98, 386.86, 101.13, 51.02, 231.18, 114.45, 44.95, 157.11"
+    ],
+    "suggestedColumns" : [
+      "dayOfWeek",
+      "hour",
+      "isWeekend",
+      "timeSlot",
+      "numberOfPeople",
+      "totalBill"
+    ],
+    "targetColumn" : "totalBill",
+    "taskType" : "generalRegresor",
+    "transferLearningEmbeddingType" : "dynamic"
+  },
+  "snapshotRole" : {
+    "withoutSnapshots" : 0
+  },
+  "state" : "trained",
+  "title" : "RevenuePrediction 1",
+  "trainingEntity" : {
+    "analysedDataType" : "datasource",
+    "checkpointMetrics" : {
+
+    },
+    "dataResult" : {
+      "columnTypes" : [
+        "Int",
+        "Int",
+        "Int",
+        "String",
+        "Int",
+        "Double"
+      ],
+      "columnValues" : [
+        "4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4",
+        "11, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 14, 14, 14, 14, 16, 16, 17, 18, 19, 19, 19",
+        "0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0",
+        "lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, lunch, dinner, dinner, dinner, dinner, dinner, dinner, dinner",
+        "2, 2, 3, 2, 5, 2, 2, 3, 7, 6, 3, 4, 6, 6, 2, 6, 4, 2, 3, 5, 11, 2, 19, 12, 5, 2, 6, 5, 2, 6",
+        "20.82, 34.33, 63.28, 44.49, 113.99, 29.55, 26.21, 45.30, 84.69, 105.00, 56.85, 79.14, 96.52, 117.83, 48.06, 114.02, 62.95, 34.13, 72.63, 76.12, 167.51, 37.91, 328.98, 386.86, 101.13, 51.02, 231.18, 114.45, 44.95, 157.11"
+      ],
+      "columns" : [
+        "dayOfWeek",
+        "hour",
+        "isWeekend",
+        "timeSlot",
+        "numberOfPeople",
+        "totalBill"
+      ],
+      "createdDate" : "2026-04-21T14:25:53Z",
+      "dataAnalysis" : {
+        "classifierAnalysis" : {
+
+        },
+        "issues" : [
+          {
+            "description" : "Data has 20000 rows",
+            "severity" : "info"
+          }
+        ],
+        "objectDetectorAnalysis" : {
+          "details" : {
+
+          }
+        },
+        "regressorAnalysis" : {
+          "targetRange" : [
+            13,
+            1026
+          ]
+        },
+        "summary" : {
+          "canUseValidation" : 1,
+          "sampleCount" : 20000
+        }
+      },
+      "dataSourceID" : "0BC48ED1-8152-4934-908D-6114751F1F2D",
+      "dataURL" : "file:///Users/charlotte/Downloads/revenue_dataset.csv",
+      "itemsCount" : 20000,
+      "targetRange" : [
+        13,
+        1026
+      ]
+    },
+    "dataSourceID" : "0BC48ED1-8152-4934-908D-6114751F1F2D",
+    "featureExtractionCheckpointMayBeAvailable" : false,
+    "finishTime" : "2026-04-21T14:26:44Z",
+    "progress" : [
+
+    ],
+    "snapshottableCheckpoints" : {
+
+    },
+    "startTime" : "2026-04-21T14:26:43Z",
+    "trainingAccuracy" : 37.03568175602596,
+    "trainingResults" : {
+      "generalRegressor" : {
+        "maximumError" : 419.6710205078125,
+        "rootMeanSquaredError" : 37.03568175602596
+      }
+    },
+    "validationAccuracy" : 36.78610550161622,
+    "validationResults" : {
+      "generalRegressor" : {
+        "maximumError" : 429.4678698730469,
+        "rootMeanSquaredError" : 36.78610550161622
+      }
+    }
+  },
+  "validationEntity" : {
+    "analysedDataType" : "auto",
+    "dataResult" : {
+      "createdDate" : "2026-04-21T14:25:53Z"
+    },
+    "splitOptions" : {
+      "strategy" : {
+        "automatic" : {
+
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

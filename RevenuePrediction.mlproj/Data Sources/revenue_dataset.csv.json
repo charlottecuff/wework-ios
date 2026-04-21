@@ -1,0 +1,41 @@
+{
+  "activityEntities" : [
+    "dataSourceMetrics",
+    [
+      {
+        "createdDate" : "2026-04-21T14:26:43Z",
+        "event" : "dataSourceMetrics",
+        "id" : "0FB94CB8-4980-4723-AA36-210A9E3EEE81",
+        "subtitle" : "20,000 Items",
+        "title" : "Data Summary"
+      }
+    ],
+    "dataSourceTrainingStarted",
+    [
+      {
+        "createdDate" : "2026-04-21T14:26:43Z",
+        "event" : "dataSourceTrainingStarted",
+        "id" : "116309D4-5CBA-4229-A4C9-CFCACBBC78D7",
+        "subtitle" : "RevenuePrediction 1",
+        "title" : "Used By"
+      }
+    ]
+  ],
+  "createdDate" : "2026-04-21T14:25:53Z",
+  "dataPathRelativeToProjectURL" : "../../../../../Downloads/revenue_dataset.csv/",
+  "dataResult" : {
+    "createdDate" : "2026-04-21T14:25:53Z",
+    "dataSourceID" : "0BC48ED1-8152-4934-908D-6114751F1F2D",
+    "dataURL" : "file:///Users/charlotte/Downloads/revenue_dataset.csv"
+  },
+  "dataURL" : "file:///Users/charlotte/Downloads/revenue_dataset.csv",
+  "experimentIDs" : [
+    "97BB80F4-ED74-40B7-A3BE-DBE9CD54E716"
+  ],
+  "id" : "0BC48ED1-8152-4934-908D-6114751F1F2D",
+  "modifiedDate" : "2026-04-21T14:26:43Z",
+  "pathType" : 0,
+  "preferredFilename" : "revenue_dataset.csv",
+  "title" : "revenue_dataset.csv",
+  "version" : "1.0"
+}

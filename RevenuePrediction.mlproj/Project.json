@@ -1,0 +1,29 @@
+{
+  "activityEntities" : [
+    "projectCreated",
+    [
+      {
+        "createdDate" : "2026-04-21T14:25:47Z",
+        "event" : "projectCreated",
+        "id" : "86604F18-1175-4DD8-B588-4E488577B3FB",
+        "subtitle" : "RevenuePrediction",
+        "title" : "Project Created"
+      }
+    ]
+  ],
+  "authorName" : "Charlotte ",
+  "createdDate" : "2026-04-21T14:25:47Z",
+  "description" : "",
+  "id" : "1BDB1F6F-2DC2-469B-869B-C8ABBDF9762B",
+  "license" : "",
+  "location" : "",
+  "modifiedDate" : "2026-04-21T14:25:47Z",
+  "projectName" : "RevenuePrediction",
+  "settingsEntity" : {
+    "snapshotOnExtendTraining" : true,
+    "snapshotOnResumeTraining" : false
+  },
+  "taskType" : "generalRegresor",
+  "title" : "Tabular Regression",
+  "version" : "1.1"
+}
