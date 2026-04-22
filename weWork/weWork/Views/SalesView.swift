@@ -56,6 +56,17 @@ struct SalesView: View {
                         .padding(.horizontal, 24)
                 }
             }
+            .onAppear {
+            fetchSalesData()
+            
+            // Debug logging
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                print("=== SALES DEBUG ===")
+                print("Total sales fetched: \(salesManager.sales.count)")
+                print("Total revenue: £\(calculateTotalRevenue())")
+                print("====================")
+            }
+        }
         }
     }
     
@@ -280,17 +291,21 @@ struct SalesView: View {
     // - Helper Functions
     private func fetchSalesData() {
         let calendar = Calendar.current
-        let endDate = Date()
+        let today = Date()  
         var startDate: Date
+        var endDate: Date   
         
         switch selectedPeriod {
         case .thisWeek:
-            startDate = calendar.date(byAdding: .day, value: -7, to: endDate) ?? endDate
+            startDate = calendar.date(byAdding: .day, value: -7, to: today) ?? today
         case .thisMonth:
-            startDate = calendar.date(byAdding: .month, value: -1, to: endDate) ?? endDate
+            startDate = calendar.date(byAdding: .month, value: -1, to: today) ?? today
         case .last30Days:
-            startDate = calendar.date(byAdding: .day, value: -30, to: endDate) ?? endDate
+            startDate = calendar.date(byAdding: .day, value: -30, to: today) ?? today
         }
+        
+        // Add 1 day to include today's data
+        endDate = calendar.date(byAdding: .day, value: 1, to: today) ?? today
         
         salesManager.fetchSales(startDate: startDate, endDate: endDate)
     }

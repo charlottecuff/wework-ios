@@ -11,9 +11,15 @@ import Charts
 struct BookingInsightsView: View {
     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
     @StateObject private var bookingManager = BookingManager()
+    @StateObject private var mlManager = MLPredictionManager()
     @State private var exportedURLs: [URL] = []
     @State private var showShareSheet = false
     @State private var isExporting = false
+    @State private var weeklyPredictions: [(date: Date, hour: Int, demand: Int)] = []
+    @State private var predictedRevenue: Double = 0
+    @State private var staffingRecommendations: [(date: Date, hour: Int, staff: Int)] = []
+    @State private var dailyPredictions: [(day: String, bookings: Int, revenue: Double)] = []
+
     
     @State private var selectedPeriod: TimePeriod = .last30Days
     
@@ -58,11 +64,42 @@ struct BookingInsightsView: View {
                     // Party Size Distribution Card
                     partySizeCard
                         .padding(.horizontal, 24)
+                    dailyPredictionsCard  // NEW
+                        .padding(.horizontal, 24)
+                          
+                    mlPredictionsCard
+                        .padding(.horizontal, 24)
+                    
+                    staffingRecommendationsCard
+                        .padding(.horizontal, 24)
                 }
             }
         }
         .onAppear {
+            // TEMP TEST: Fetch all bookings without date filter
+            Task {
+                do {
+                    let testBookings = try await bookingManager.fetchAllBookingsForExport()
+                    print(" TEST: Found \(testBookings.count) total bookings in Firebase")
+                    if let first = testBookings.first {
+                        print("   First booking date: \(first.dateTime)")
+                        print("   Last booking date: \(testBookings.last?.dateTime ?? Date())")
+                    }
+                } catch {
+                    print("TEST ERROR: \(error)")
+                }
+            }
+            
             fetchBookingData()
+            
+            // Load ML predictions
+            Task {
+                weeklyPredictions = mlManager.predictWeeklyDemand()
+                predictedRevenue = mlManager.predictWeeklyRevenue()
+                dailyPredictions = calculateDailyPredictions()
+                // Calculate staffing needs
+                staffingRecommendations = calculateStaffingNeeds()
+            }
             
             // Debug logging to test that it gets seeder data from firebase correctly
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
@@ -248,8 +285,214 @@ struct BookingInsightsView: View {
                 .stroke(Color.white.opacity(0.3), lineWidth: 1)
         )
     }
+    // - ML Predictions Card
+    private var mlPredictionsCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("AI PREDICTIONS")
+                .font(.headline)
+                .foregroundColor(.white)
+            
+            // Weekly demand prediction
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Next 7 Days")
+                        .font(.caption)
+                        .foregroundColor(.white.opacity(0.7))
+                    
+                    Text("\(weeklyPredictions.reduce(0) { $0 + $1.demand }) bookings")
+                        .font(.title3)
+                        .fontWeight(.bold)
+                        .foregroundColor(.white)
+                }
+                
+                Spacer()
+                
+                VStack(alignment: .trailing, spacing: 4) {
+                    Text("Predicted Revenue")
+                        .font(.caption)
+                        .foregroundColor(.white.opacity(0.7))
+                    
+                    Text("£\(String(format: "%.0f", predictedRevenue))")
+                        .font(.title3)
+                        .fontWeight(.bold)
+                        .foregroundColor(Color(red: 90/255, green: 155/255, blue: 122/255))
+                }
+            }
+            .padding()
+            .background(Color.black.opacity(0.2))
+            .cornerRadius(12)
+            
+            // Peak prediction info
+            if let peakPrediction = weeklyPredictions.max(by: { $0.demand < $1.demand }) {
+                HStack(spacing: 8) {
+                    Image(systemName: "chart.line.uptrend.xyaxis")
+                        .foregroundColor(Color(red: 255/255, green: 206/255, blue: 84/255))
+                    
+                    Text("Busiest predicted: \(formatDate(peakPrediction.date)) at \(formatHour(peakPrediction.hour))")
+                        .font(.caption)
+                        .foregroundColor(.white.opacity(0.9))
+                }
+            }
+        }
+        .padding(24)
+        .background(
+            Color.white.opacity(0.15)
+                .cornerRadius(20)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 20)
+                .stroke(Color.white.opacity(0.3), lineWidth: 1)
+        )
+    }
+    private var dailyPredictionsCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("7-DAY FORECAST")
+                .font(.headline)
+                .foregroundColor(.white)
+            
+            VStack(spacing: 8) {
+                ForEach(dailyPredictions, id: \.day) { day, bookings, revenue in
+                    HStack {
+                        Text(day)
+                            .font(.subheadline)
+                            .foregroundColor(.white)
+                            .frame(width: 60, alignment: .leading)
+                        
+                        // Bookings
+                        HStack(spacing: 4) {
+                            Image(systemName: "calendar")
+                                .font(.caption)
+                                .foregroundColor(Color(red: 90/255, green: 155/255, blue: 122/255))
+                            Text("\(bookings)")
+                                .font(.caption)
+                                .foregroundColor(.white.opacity(0.8))
+                        }
+                        .frame(width: 50)
+                        
+                        Spacer()
+                        
+                        // Revenue
+                        Text("£\(String(format: "%.0f", revenue))")
+                            .font(.subheadline)
+                            .fontWeight(.medium)
+                            .foregroundColor(Color(red: 255/255, green: 206/255, blue: 84/255))
+                    }
+                    .padding(.vertical, 6)
+                    .padding(.horizontal, 12)
+                    .background(Color.black.opacity(0.15))
+                    .cornerRadius(8)
+                }
+            }   
+        }
+        .padding(24)
+        .background(
+            Color.white.opacity(0.15)
+                .cornerRadius(20)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 20)
+                .stroke(Color.white.opacity(0.3), lineWidth: 1)
+        )
+    }
+    
+    // - Staffing Recommendations Card
+    private var staffingRecommendationsCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("STAFFING RECOMMENDATIONS")
+                .font(.headline)
+                .foregroundColor(.white)
+            
+            if let peakStaffing = staffingRecommendations.max(by: { $0.staff < $1.staff }) {
+                VStack(spacing: 12) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Peak Staffing Need")
+                                .font(.caption)
+                                .foregroundColor(.white.opacity(0.7))
+                            
+                            Text("\(peakStaffing.staff) staff")
+                                .font(.title3)
+                                .fontWeight(.bold)
+                                .foregroundColor(Color(red: 255/255, green: 206/255, blue: 84/255))
+                        }
+                        
+                        Spacer()
+                        
+                        VStack(alignment: .trailing, spacing: 4) {
+                            Text("When")
+                                .font(.caption)
+                                .foregroundColor(.white.opacity(0.7))
+                            
+                            Text("\(formatDate(peakStaffing.date))")
+                                .font(.subheadline)
+                                .foregroundColor(.white)
+                            Text("\(formatHour(peakStaffing.hour))")
+                                .font(.caption)
+                                .foregroundColor(.white.opacity(0.8))
+                        }
+                    }
+                    .padding()
+                    .background(Color.black.opacity(0.2))
+                    .cornerRadius(12)
+                    
+                    // Average staffing
+                    let avgStaff = Double(staffingRecommendations.reduce(0) { $0 + $1.staff }) / Double(staffingRecommendations.count)
+                    
+                    HStack {
+                        Image(systemName: "person.3.fill")
+                            .foregroundColor(Color(red: 90/255, green: 155/255, blue: 122/255))
+                        
+                        Text("Average: \(String(format: "%.0f", avgStaff)) staff per shift")
+                            .font(.caption)
+                            .foregroundColor(.white.opacity(0.9))
+                    }
+                }
+            }
+        }
+        .padding(24)
+        .background(
+            Color.white.opacity(0.15)
+                .cornerRadius(20)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 20)
+                .stroke(Color.white.opacity(0.3), lineWidth: 1)
+        )
+    }
+
+    // Helper to format date
+    private func formatDate(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "EEE d MMM"
+        return formatter.string(from: date)
+    }
     
     //  - Helper Views
+
+    private func calculateStaffingNeeds() -> [(date: Date, hour: Int, staff: Int)] {
+        var recommendations: [(Date, Int, Int)] = []
+        let calendar = Calendar.current
+        
+        for dayOffset in 0..<7 {
+            guard let date = calendar.date(byAdding: .day, value: dayOffset, to: Date()) else { continue }
+            
+            for hour in [12, 13, 18, 19, 20] { // Key hours
+                let dayOfWeek = calendar.component(.weekday, from: date)
+                let isWeekend = dayOfWeek == 1 || dayOfWeek == 7
+                let timeSlot = hour < 15 ? "lunch" : "dinner"
+                
+                if let demand = mlManager.predictDemand(for: date, hour: hour),
+                let partySize = mlManager.predictPartySize(dayOfWeek: dayOfWeek, hour: hour, isWeekend: isWeekend, timeSlot: timeSlot) {
+                    
+                    // 1 staff per 3 tables, estimate 1 table = party
+                    let staffNeeded = max(2, Int(ceil(Double(demand) / 3.0)))
+                    recommendations.append((date, hour, staffNeeded))
+                }
+            }
+        }
+        
+        return recommendations
+    }
     
     private func statBox(title: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -323,21 +566,56 @@ struct BookingInsightsView: View {
     }
     
     //  - Helper Functions
-    
+    private func calculateDailyPredictions() -> [(day: String, bookings: Int, revenue: Double)] {
+        var daily: [(String, Int, Double)] = []
+        let calendar = Calendar.current
+        let formatter = DateFormatter()
+        formatter.dateFormat = "EEE d"
+        
+            for dayOffset in 0..<7 {
+                guard let date = calendar.date(byAdding: .day, value: dayOffset, to: Date()) else { continue }
+                let dayString = formatter.string(from: date)
+                
+                var dayBookings = 0
+                var dayRevenue = 0.0
+                
+                for hour in [12, 13, 18, 19, 20] {
+                    let dayOfWeek = calendar.component(.weekday, from: date)
+                    let isWeekend = dayOfWeek == 1 || dayOfWeek == 7
+                    let timeSlot = hour < 15 ? "lunch" : "dinner"
+                    
+                    if let demand = mlManager.predictDemand(for: date, hour: hour) {
+                        dayBookings += demand
+                        
+                        if let partySize = mlManager.predictPartySize(dayOfWeek: dayOfWeek, hour: hour, isWeekend: isWeekend, timeSlot: timeSlot),
+                        let revenue = mlManager.predictRevenue(dayOfWeek: dayOfWeek, hour: hour, isWeekend: isWeekend, timeSlot: timeSlot, numberOfPeople: partySize) {
+                            dayRevenue += revenue * Double(demand)
+                        }
+                    }
+                }
+            
+                daily.append((dayString, dayBookings, dayRevenue))
+            }   
+        
+        return daily
+    }
+
     private func fetchBookingData() {
         let calendar = Calendar.current
-        let endDate = Date()
+        let today = Date()
         var startDate: Date
+        var endDate: Date 
         
         switch selectedPeriod {
         case .last7Days:
-            startDate = calendar.date(byAdding: .day, value: -7, to: endDate) ?? endDate
+            startDate = calendar.date(byAdding: .day, value: -7, to: today) ?? today
         case .last30Days:
-            startDate = calendar.date(byAdding: .day, value: -30, to: endDate) ?? endDate
+            startDate = calendar.date(byAdding: .day, value: -30, to: today) ?? today
         case .last90Days:
-            startDate = calendar.date(byAdding: .day, value: -90, to: endDate) ?? endDate
+            startDate = calendar.date(byAdding: .day, value: -90, to: today) ?? today
         }
-        
+        endDate = calendar.date(byAdding: .day, value: 1, to: today) ?? today
+   
         bookingManager.fetchBookings(startDate: startDate, endDate: endDate)
     }
     
