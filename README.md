@@ -40,6 +40,9 @@ Records are scoped by **company ID**, so each business only sees its own employe
 | **Secrets** | The Firebase Admin key used by the data seeder is kept out of Git |
 | **Privacy in logs** | Removed debug logging that printed full database documents (email, role, employee number) |
 
+### Misconfiguration found and fixed
+Before publishing this repository, I reviewed the Firestore security rules. They only required `request.auth != null`, but the app enables **anonymous sign-in**, so anyone with the public Firebase config could sign in anonymously and read or modify every collection. Since the coursework is finished, I **locked the database** (`allow read, write: if false`) and then confirmed with a test that an anonymously signed-in user is now denied. This is a common real-world Firebase misconfiguration: authentication alone is not authorisation.
+
 ### What I'd improve next
 Reviewing my own design with a security mindset:
 - **Unsalted hashes of low-entropy data:** NI numbers and sort codes follow fixed formats, so there are few enough possibilities to brute-force an unsalted SHA-256 hash. Hashing also means payroll can't read the real values back. A better design would **encrypt** these fields with a key held in a key-management service, or keep them only in a dedicated payroll system.
