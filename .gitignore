@@ -1,8 +1,4 @@
 # Xcode
-*.pbxproj
-*.xcodeproj/
-*.xcworkspace/
-xcshareddata/
 xcuserdata/
 *.xccheckout
 *.moved-aside
@@ -27,7 +23,6 @@ Carthage/Build
 
 # Swift Package Manager
 .swiftpm/
-Package.resolved
 
 # IDE
 .vscode/
@@ -54,3 +49,9 @@ coverage/
 # Other
 .env
 .secrets
+
+# Secrets
+.env
+seeder/.secrets/
+GoogleService-Info.plist.local
+.DS_Store
