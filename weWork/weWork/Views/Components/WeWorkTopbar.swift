@@ -10,6 +10,13 @@ import SwiftUI
 struct WeWorkTopbar: View {
     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
     @Environment(\.dismiss) private var dismiss       
+    @StateObject private var biometricAuth = BiometricAuthManager()
+    @StateObject private var payslipManager = PayslipManager()
+    
+    @State private var showAuthError = false
+    @State private var authErrorMessage = ""
+    @State private var showShareSheet = false
+    @State private var pdfURL: URL? = nil
     
     var showBackButton: Bool = true                    
     var notificationCount: Int = 0                    
@@ -56,6 +63,11 @@ struct WeWorkTopbar: View {
             // Menu button:
             ZStack(alignment: .topTrailing) {
                 Menu {
+                    Button {
+                        downloadPayslip()
+                    } label: {
+                         Label("Download Payslip", systemImage: "doc.text.fill")
+                    }
                     Button(role: .destructive) {
                         authViewLogic.signOut()
                     } label: {
@@ -83,10 +95,77 @@ struct WeWorkTopbar: View {
                 endPoint: .bottom
             )
         )
+        .alert("Authentication Failed", isPresented: $showAuthError) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(authErrorMessage)
+        }
+        .sheet(isPresented: $showShareSheet) {
+            if let url = pdfURL {
+                ShareSheet(url: url)
+            }
+        }
+    }
+    
+    private func downloadPayslip() {
+        Task {
+            do {
+                let authenticated = try await biometricAuth.authenticate()
+                if authenticated {
+                    // User authenticated successfully - proceed with download
+                    print(" Biometric authentication successful")
+                
+                    await performPayslipDownload()
+                } else {
+                    authErrorMessage = "Authentication was cancelled"
+                    showAuthError = true
+                }
+            } catch {
+                authErrorMessage = "Biometric authentication failed. Please try again."
+                showAuthError = true
+                print(" Biometric auth error: \(error.localizedDescription)")
+            }
+        }
+    }
+    
+    private func performPayslipDownload() async {
+        // Get current user's employee ID from authViewLogic
+        let employeeId = authViewLogic.currentEmployeeDocId
+            guard !employeeId.isEmpty else {
+                authErrorMessage = "Could not find employee ID"
+                showAuthError = true
+            return
+        }
+        
+        // Fetch most recent payslip
+        guard let payslip = await payslipManager.getMostRecentPayslip(employeeId: employeeId) else {
+            authErrorMessage = "No payslips found"
+            showAuthError = true
+            return
+        }
+        
+        // Generate PDF
+        guard let url = PayslipPDFGenerator.generatePDF(for: payslip) else {
+            authErrorMessage = "Failed to generate PDF"
+            showAuthError = true
+            return
+        }
+        
+        // Show share sheet
+        await MainActor.run {
+            pdfURL = url
+            showShareSheet = true
+        }
     }
 }
 
-#Preview {
-    WeWorkTopbar(showBackButton: true, notificationCount: 5)
-        .environmentObject(AuthenticationViewLogic())   
+// Share Sheet for exporting PDF
+struct ShareSheet: UIViewControllerRepresentable {
+    let url: URL
+    
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    }
+    
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }

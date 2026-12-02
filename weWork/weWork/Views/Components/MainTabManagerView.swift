@@ -19,7 +19,6 @@ struct MainTabManagerView: View {
                     case 0: BusinessView()
                     case 1: RotaView()
                     case 2: ShiftView()
-                    case 3: ChatsView()
                     default: RotaView()
                 }
             }
@@ -60,7 +59,7 @@ struct MainTabManagerView: View {
         .ignoresSafeArea()
     }
 
-    private let tabs = ["Buisness", "Rota", "Shift", "Chats"]
+    private let tabs = ["Buisness", "Rota", "Shift"]
 }
 
 #Preview {

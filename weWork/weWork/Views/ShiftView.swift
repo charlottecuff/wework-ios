@@ -8,10 +8,12 @@
 import SwiftUI
 import Combine
 import AVFoundation
+import CoreLocation
 
 struct ShiftView: View {
     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
     @StateObject private var shiftManager = ShiftManager()
+    @StateObject private var locationManager = LocationManager() // geofence check before showing the clock-in QR
     @State private var timer = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
     @State private var showScanner: Bool = false
     @State private var scannedCode: String?
@@ -71,6 +73,8 @@ struct ShiftView: View {
             }
         }
         .onAppear {
+            locationManager.requestPermission()
+            locationManager.startMonitoring()
             guard !authViewLogic.currentEmployeeDocId.isEmpty else { return }
             shiftManager.fetchShiftsForEmployee(employeeId: authViewLogic.currentEmployeeDocId)
         }
@@ -81,6 +85,10 @@ struct ShiftView: View {
         .onReceive(timer) { _ in
             // Refresh every 30s so canClockIn window updates
             shiftManager.objectWillChange.send()
+        }
+        .onDisappear {
+            shiftManager.stopListening()
+            locationManager.stopMonitoring()
         }
     }
 
@@ -123,25 +131,48 @@ struct ShiftView: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundColor(.white)
 
-            if let qrImage = shiftManager.generateQRCode(for: shift) {
-                Image(uiImage: qrImage)
-                    .interpolation(.none)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 220, height: 220)
-                    .padding(16)
-                    .background(Color.white)
-                    .cornerRadius(16)
-            }
+            // Only show the QR code when the employee is physically within the work geofence
+            if locationManager.authorizationStatus == .denied || locationManager.authorizationStatus == .restricted {
+                locationMessage(icon: "location.slash",
+                                text: "Location access is required to clock in. Enable it in Settings.")
+            } else if !locationManager.isAtWorkLocation {
+                locationMessage(icon: "location.circle",
+                                text: "You need to be at your work location to clock in")
+            } else {
+                if let qrImage = shiftManager.generateQRCode(for: shift) {
+                    Image(uiImage: qrImage)
+                        .interpolation(.none)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 220, height: 220)
+                        .padding(16)
+                        .background(Color.white)
+                        .cornerRadius(16)
+                }
 
-            Text("QR code available 5 minutes before your shift")
-                .font(.system(size: 12))
-                .foregroundColor(.white.opacity(0.5))
-                .multilineTextAlignment(.center)
+                Text("QR code available 5 minutes before your shift")
+                    .font(.system(size: 12))
+                    .foregroundColor(.white.opacity(0.5))
+                    .multilineTextAlignment(.center)
+            }
         }
         .padding(20)
         .background(Color.white.opacity(0.08))
         .cornerRadius(16)
+    }
+
+    //  Location Message - shown instead of the QR code when outside the geofence
+    private func locationMessage(icon: String, text: String) -> some View {
+        VStack(spacing: 8) {
+            Image(systemName: icon)
+                .font(.system(size: 36))
+                .foregroundColor(.white.opacity(0.5))
+            Text(text)
+                .font(.system(size: 13))
+                .foregroundColor(.white.opacity(0.7))
+                .multilineTextAlignment(.center)
+        }
+        .padding(.vertical, 20)
     }
 
     //  Clock Out Section

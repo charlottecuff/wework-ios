@@ -12,7 +12,7 @@ struct SalesView: View {
     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
     @StateObject private var salesManager = SalesManager()
     
-    @State private var selectedPeriod: TimePeriod = .thisWeek
+    @State private var selectedPeriod: TimePeriod = .last90Days
     @State private var selectedDate = Date()
     @State private var profitInput = ""
     @State private var expensesInput = ""
@@ -21,25 +21,12 @@ struct SalesView: View {
         case thisWeek = "This Week"
         case thisMonth = "This Month"
         case last30Days = "Last 30 Days"
+        case last90Days = "Last 90 Days"
     }
-    
-    let backgroundGradient = LinearGradient(
-        colors: [
-            Color(red: 4/255, green: 55/255, blue: 93/255),
-            Color(red: 15/255, green: 81/255, blue: 97/255)
-        ],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
     
     var body: some View {
         ZStack {
-            backgroundGradient.ignoresSafeArea()
-            
-            Image("BackgroundLines")
-                .resizable(resizingMode: .tile)
-                .blendMode(.screen)
-                .ignoresSafeArea()
+            WeWorkAppBackground()
             
             ScrollView {
                 VStack(spacing: 20) {
@@ -57,16 +44,13 @@ struct SalesView: View {
                 }
             }
             .onAppear {
-            fetchSalesData()
-            
-            // Debug logging
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                print("=== SALES DEBUG ===")
-                print("Total sales fetched: \(salesManager.sales.count)")
-                print("Total revenue: £\(calculateTotalRevenue())")
-                print("====================")
+                fetchSalesData()  // Start listening
+                //salesManager.generateDummyData(days: 90, companyId: "your-company-id")
             }
-        }
+            .onDisappear {
+                salesManager.stopListening()  // Stop listening
+            }
+        
         }
     }
     
@@ -100,7 +84,7 @@ struct SalesView: View {
             }
             
             // Total Revenue
-            Text(String(format: "%.2f", calculateTotalRevenue()))
+            Text(String(format: "%.2f", salesManager.getTotalRevenue()))
                 .font(.system(size: 48, weight: .bold))
                 .foregroundColor(.white)
             
@@ -291,28 +275,24 @@ struct SalesView: View {
     // - Helper Functions
     private func fetchSalesData() {
         let calendar = Calendar.current
-        let today = Date()  
+        let today = Date()
         var startDate: Date
-        var endDate: Date   
+        var endDate = calendar.date(byAdding: .day, value: 1, to: today) ?? today
         
         switch selectedPeriod {
         case .thisWeek:
-            startDate = calendar.date(byAdding: .day, value: -7, to: today) ?? today
+            startDate = calendar.dateComponents([.calendar, .yearForWeekOfYear, .weekOfYear], from: today).date ?? today
         case .thisMonth:
-            startDate = calendar.date(byAdding: .month, value: -1, to: today) ?? today
+            startDate = calendar.date(from: calendar.dateComponents([.year, .month], from: today)) ?? today
         case .last30Days:
             startDate = calendar.date(byAdding: .day, value: -30, to: today) ?? today
+        case .last90Days:
+            startDate = calendar.date(byAdding: .day, value: -90, to: today) ?? today
         }
-        
-        // Add 1 day to include today's data
-        endDate = calendar.date(byAdding: .day, value: 1, to: today) ?? today
         
         salesManager.fetchSales(startDate: startDate, endDate: endDate)
     }
     
-    private func calculateTotalRevenue() -> Double {
-        salesManager.sales.reduce(0) { $0 + $1.amount }
-    }
     
     private func dayName(from date: Date) -> String {
         let formatter = DateFormatter()

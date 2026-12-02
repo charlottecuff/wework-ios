@@ -18,7 +18,6 @@ struct MainTabView: View {
                 switch selectedTab {
                 case 0: RotaView()
                 case 1: ShiftView()
-                case 2: ChatsView()
                 default: RotaView()
                 }
             }
@@ -58,7 +57,7 @@ struct MainTabView: View {
         .ignoresSafeArea()
     }
 
-    private let tabs = [ "Rota", "Shift", "Chats"]
+    private let tabs = [ "Rota", "Shift"]
 }
 
 #Preview {

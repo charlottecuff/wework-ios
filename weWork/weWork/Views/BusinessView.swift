@@ -10,6 +10,11 @@ import UIKit
 
 struct BusinessView: View {
     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
+    
+    @StateObject private var teamManager = ManageTeam()
+    @StateObject private var shiftManager = ShiftManager()
+    @StateObject private var bookingManager = BookingManager()
+    
     @State private var showTeam = false
     @State private var showRota = false  
     @State private var showSalesReport = false
@@ -21,23 +26,23 @@ struct BusinessView: View {
         return formatter.string(from: Date())
     }
 
-    let backgroundGradient = LinearGradient(
-        colors: [
-            Color(red: 4/255, green: 55/255, blue: 93/255), // darker blue top
-            Color(red: 15/255, green: 81/255, blue: 97/255)
-        ],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
+    // Computed properties for real data
+    private var staffCount: Int {
+        teamManager.employees.count
+    }
+    private var totalHours: Int {
+        let total = shiftManager.shifts.reduce(0.0) { sum, shift in
+            sum + shift.scheduledHours
+        }
+        return Int(total)
+    }
+    private var bookingsCount: Int {
+        bookingManager.bookings.count
+    }
 
     var body: some View {
         ZStack {
-            backgroundGradient.ignoresSafeArea()
-            Image("BackgroundLines")
-                .resizable(resizingMode: .tile)
-                .blendMode(.screen)
-                .ignoresSafeArea()
-            
+            WeWorkAppBackground()
             VStack(spacing: 0) {
                 // top bar
                 WeWorkTopbar(showBackButton: false, notificationCount: 2)
@@ -62,6 +67,9 @@ struct BusinessView: View {
                     .padding(.horizontal, 24)
                     .padding(.bottom, 100)
             }
+        }
+        .onAppear {
+            fetchWeeklyData()
         }
         .sheet(isPresented: $showTeam) {              
             NavigationStack {
@@ -88,6 +96,27 @@ struct BusinessView: View {
             }
         }
     }
+    
+    // Fetch data for this week
+    private func fetchWeeklyData() {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        
+        // Get week start (Monday) and end (Sunday)
+        guard let weekStart = calendar.dateComponents([.calendar, .yearForWeekOfYear, .weekOfYear], from: today).date,
+              let weekEnd = calendar.date(byAdding: .day, value: 7, to: weekStart) else {
+            return
+        }
+        
+        // Fetch employees
+        teamManager.fetchAllEmployees()
+        
+        // Fetch shifts for this week
+        shiftManager.fetchAllShiftsForWeek(startDate: weekStart, endDate: weekEnd)
+        
+        // Fetch bookings for this week
+        bookingManager.fetchBookings(startDate: weekStart, endDate: weekEnd)
+    }
 
     // Action Buttons Card
     private var actionButtons: some View {
@@ -107,7 +136,6 @@ struct BusinessView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(24)
-        //.background(Color(red: 90/255, green: 155/255, blue: 122/255).opacity(0.3))
         .background(Color(red: 15/255, green: 47/255, blue: 75/255).opacity(0.3))
         .cornerRadius(16)
         .shadow(color: .black.opacity(0.7), radius: 8, x: 0, y: 4)
@@ -118,6 +146,7 @@ struct BusinessView: View {
     private var firstName: String {
         return authViewLogic.currentUserFirstName
     }
+    
     private func miniStatBox(icon: String, value: String, label: String) -> some View {
         VStack(spacing: 4) {
             Image(systemName: icon)
@@ -140,36 +169,28 @@ struct BusinessView: View {
     }
 
     private var weeklyOverviewCard: some View {
-    VStack(spacing: 12) {
-        HStack {
-            Text("THIS WEEK")
-                .font(.caption)
-                .foregroundColor(.white.opacity(0.7))
+        VStack(spacing: 12) {
+            HStack {
+                Text("THIS WEEK")
+                    .font(.caption)
+                    .foregroundColor(.white.opacity(0.7))
+                
+                Spacer()
+                
+                Text(formattedDate)
+                    .font(.caption)
+                    .foregroundColor(.white.opacity(0.5))
+            }
             
-            Spacer()
-            
-            Text(formattedDate)
-                .font(.caption)
-                .foregroundColor(.white.opacity(0.5))
+            // Updated with real data
+            HStack(spacing: 12) {
+                miniStatBox(icon: "person.2.fill", value: "\(staffCount)", label: "Staff")
+                miniStatBox(icon: "calendar.badge.clock", value: "\(totalHours)", label: "Hours")
+                miniStatBox(icon: "calendar.badge.checkmark", value: "\(bookingsCount)", label: "Bookings")
+            }
         }
-        
-        HStack(spacing: 12) {
-            miniStatBox(icon: "person.2.fill", value: "12", label: "Staff")
-            miniStatBox(icon: "calendar.badge.clock", value: "480", label: "Hours")
-            miniStatBox(icon: "calendar.badge.checkmark", value: "156", label: "Bookings")
-        }
+        .padding(16)
+        .background(Color.white.opacity(0.1))
+        .cornerRadius(16)
     }
-    .padding(16)
-    .background(Color.white.opacity(0.1))
-    .cornerRadius(16)
-}
-
-}
-
-
-
-
-#Preview {
-    BusinessView()
-        .environmentObject(AuthenticationViewLogic())
 }

@@ -103,15 +103,12 @@ class AuthenticationViewLogic: ObservableObject {
                     }
                     return
                 }
-                print("Debug: signed in anonymously uid=\(result?.user.uid ?? "nil")")
                 doLookup()
             }
         }
     }
 
     private func lookupAndRegister(db: Firestore, firstname: String, surname: String, email: String, password: String, employeeNumber: String, companyCode: String) {
-        print("Debug: running lookup as uid=\(Auth.auth().currentUser?.uid ?? "nil")")
-
         db.collection("companies").document(companyCode).collection("userAcc")
             .whereField("employeeNumber", isEqualTo: employeeNumber)
             .getDocuments { snapshot, error in
@@ -243,16 +240,12 @@ class AuthenticationViewLogic: ObservableObject {
       
 
         let doQuery = {
-            print("Attempting sign in with employeeNumber: '\(employeeNumber)'")
+            // Never log document contents here - they contain personal data (email, role, employee number)
             db.collectionGroup("userAcc")
                 .whereField("employeeNumber", isEqualTo: employeeNumber)
                 .getDocuments { snapshot, error in
-                    print("snapshot documents count: \(snapshot?.documents.count ?? -1)")
-                    snapshot?.documents.forEach { doc in
-                        print("found doc id=\(doc.documentID) data=\(doc.data())")
-                    }
                     if let error = error as NSError? {
-                        print("Firestore getDocuments error: domain=\(error.domain) code=\(error.code) userInfo=\(error.userInfo)")
+                        print("Firestore getDocuments error: domain=\(error.domain) code=\(error.code)")
                         DispatchQueue.main.async {
                             self.isLoading = false
                             self.errorMessage = error.localizedDescription
@@ -264,7 +257,6 @@ class AuthenticationViewLogic: ObservableObject {
                     guard let document = snapshot?.documents.first,
                           let email = document.data()["email"] as? String,
                           let roleString = document.data()["role"] as? String else {
-                        print("Guard failed — document=\(String(describing: snapshot?.documents.first))")
                         DispatchQueue.main.async {
                             self.isLoading = false
                             self.errorMessage = "Employee number not found"
@@ -278,10 +270,6 @@ class AuthenticationViewLogic: ObservableObject {
                     let companyId = pathComponents.count >= 2 ? pathComponents[1] : ""
 
                     let data = document.data()
-                    let jobTitle = (data["jobTitle"] as? String ?? "").uppercased().trimmingCharacters(in: .whitespacesAndNewlines)
-                    let role = (data["role"] as? String ?? "").lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-                    print("Debug: jobTitle=\(jobTitle) role=\(role)")
-
                     let firstname = data["firstname"] as? String ?? ""
 
                     let firestoreDocId = document.documentID 
@@ -299,13 +287,12 @@ class AuthenticationViewLogic: ObservableObject {
                             self.currentCompanyId = companyId
                             self.currentUserFirstName = firstname
 
-                            switch roleString {
-                            case "admin":    self.userRole = .admin
-                            case "manager":  self.userRole = .manager
-                            case "employee": self.userRole = .employee
-                            default:         self.userRole = .loggedOut
+                            switch roleString.lowercased() {
+                            case "admin":        self.userRole = .admin
+                            case "manager":      self.userRole = .manager
+                            case "employee", "team member":  self.userRole = .employee
+                            default:             self.userRole = .loggedOut
                             }
-                            print("DEBUG: userRole set to \(self.userRole)")
 
                             
                             db.collection("employeID")
@@ -314,7 +301,6 @@ class AuthenticationViewLogic: ObservableObject {
                                     if let doc = snapshot?.documents.first {
                                         DispatchQueue.main.async {
                                             self.currentEmployeeDocId = doc.documentID
-                                            print("[Auth] currentEmployeeDocId set to: \(doc.documentID)")
                                         }
                                     }
                                 }

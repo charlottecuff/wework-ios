@@ -277,6 +277,10 @@ class ShiftManager: ObservableObject {
             }
         }
     }
+    func stopListening() {
+        listener?.remove()
+        listener = nil
+    }
     
     deinit {
         listener?.remove()  // Clean up Firestore listener

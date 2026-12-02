@@ -32,7 +32,8 @@ struct Booking: Identifiable, Codable {
         return "dinner"
     }
     
-    // Exclude computed properties from Codable
+    // Exclude computed properties from Codable as they are derived from dateTime, i don't want to pass 
+    // them into Firestore.
     enum CodingKeys: String, CodingKey {
         case id, dateTime, numberOfPeople, spendPerHead, totalBill, status
     }

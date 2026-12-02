@@ -9,6 +9,7 @@ import Foundation
 import SwiftUI
 import UIKit
 
+// this is the password textbox design
 struct WeWorkSecureField: View {
     let label: String
     let placeholder: String

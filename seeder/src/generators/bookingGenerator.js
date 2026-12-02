@@ -26,8 +26,46 @@ function generateBookings(months = 12) {
     
     // Number of bookings per day (weekends busier)
     const bookingsPerDay = isWeekend 
-      ? randomInt(100, 125)   // Weekends: 12-25 bookings
-      : randomInt(40, 60);   // Weekdays: 8-18 bookings
+      ? randomInt(100, 125)   // Weekends: 100-125 bookings
+      : randomInt(40, 60);   // Weekdays: 40-60 bookings
+    
+    for (let i = 0; i < bookingsPerDay; i++) {
+      const booking = generateSingleBooking(new Date(currentDate), isWeekend);
+      bookings.push(booking);
+    }
+    
+    // Move to next day
+    currentDate.setDate(currentDate.getDate() + 1);
+  }
+
+  console.log(`[BookingGenerator] Generated ${bookings.length} bookings`);
+  return bookings;
+}
+
+/**
+ * Generate bookings for future days (starting from today)
+ * @param {number} days - Number of days to generate (forward from today)
+ * @returns {Array} Array of booking objects
+ */
+function generateFutureBookings(days = 10) {
+  const bookings = [];
+  const startDate = new Date(); // Today
+  const endDate = new Date();
+  endDate.setDate(endDate.getDate() + days);
+
+  console.log(`[BookingGenerator] Generating ${days} days of future booking data...`);
+  console.log(`[BookingGenerator] Date range: ${startDate.toDateString()} to ${endDate.toDateString()}`);
+
+  let currentDate = new Date(startDate);
+  
+  while (currentDate <= endDate) {
+    const dayOfWeek = currentDate.getDay(); // 0=Sunday, 6=Saturday
+    const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+    
+    // Number of bookings per day (weekends busier)
+    const bookingsPerDay = isWeekend 
+      ? randomInt(100, 125)   // Weekends: 100-125 bookings
+      : randomInt(40, 60);   // Weekdays: 40-60 bookings
     
     for (let i = 0; i < bookingsPerDay; i++) {
       const booking = generateSingleBooking(new Date(currentDate), isWeekend);
@@ -193,4 +231,7 @@ function randomFloat(min, max) {
 }
 
 // Export the main function
-module.exports = { generateBookings };
+module.exports = { 
+  generateBookings,
+  generateFutureBookings  
+};

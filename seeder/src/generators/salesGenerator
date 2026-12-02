@@ -1,0 +1,58 @@
+/**
+ * Sales Data Generator
+ * Converts booking data into sales records
+ */
+
+function generateSalesFromBookings(bookings) {
+  console.log(`[SalesGenerator] Converting ${bookings.length} bookings to sales...`);
+  
+  const sales = [];
+  
+  for (const booking of bookings) {
+    // Skip cancelled/no-show bookings
+    if (booking.status === 'cancelled' || booking.status === 'noShow') {
+      continue;
+    }
+    
+    // Generate a sale record from the booking
+    const sale = {
+      id: `SL-${booking.id}`,
+      employeeId: 'E001', // You can randomize this
+      employeeName: selectRandomEmployee(),
+      amount: booking.totalBill,
+      productName: selectRandomProduct(booking.timeSlot),
+      category: mapTimeSlotToCategory(booking.timeSlot),
+      timestamp: booking.dateTime,
+      paymentMethod: Math.random() > 0.3 ? 'card' : 'cash' // 70% card, 30% cash
+    };
+    
+    sales.push(sale);
+  }
+  
+  console.log(`[SalesGenerator] Generated ${sales.length} sales`);
+  return sales;
+}
+
+function selectRandomEmployee() {
+  const employees = ['John Smith', 'Emma Wilson', 'James Brown', 'Sarah Davis'];
+  return employees[Math.floor(Math.random() * employees.length)];
+}
+
+function selectRandomProduct(timeSlot) {
+  const products = {
+    breakfast: ['Full English', 'Pancakes', 'Avocado Toast', 'Eggs Benedict'],
+    lunch: ['Caesar Salad', 'Club Sandwich', 'Fish & Chips', 'Burger'],
+    dinner: ['Steak', 'Salmon', 'Pasta Carbonara', 'Lamb Chops', 'Vegetable Curry']
+  };
+  
+  const options = products[timeSlot] || products.dinner;
+  return options[Math.floor(Math.random() * options.length)];
+}
+
+function mapTimeSlotToCategory(timeSlot) {
+  if (timeSlot === 'breakfast') return 'starter';
+  if (timeSlot === 'lunch') return 'main';
+  return 'main';
+}
+
+module.exports = { generateSalesFromBookings };

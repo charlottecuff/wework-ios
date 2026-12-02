@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+// this is used to view all employees in the teamView page
 struct WeWorkTeamMemberRow: View {
     let employee: Employee
     

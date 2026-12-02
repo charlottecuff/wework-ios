@@ -4,10 +4,12 @@
  */
 
 const admin = require('firebase-admin');
-const { generateBookings } = require('./generators/bookingGenerator');
+const { generateBookings, generateFutureBookings } = require('./generators/bookingGenerator');
+const { generateSalesFromBookings } = require('./generators/salesGenerator');
 
 // CONFIGURATION
-const MONTHS_OF_DATA = 12;  // Generate 12 months of historical data
+const MONTHS_OF_DATA = 10;  // Generate 10 months 
+const DAYS_OF_DATA = 10;   // Generate 10 days of future data
 const BATCH_SIZE = 500;     // Firestore limit: 500 operations per batch
 
 /**
@@ -76,6 +78,43 @@ async function seedBookings(db, bookings) {
 }
 
 /**
+ * Generate and seed sales
+ * @param {FirebaseFirestore.Firestore} db - Firestore instance
+ * @param {Array} sales - Array of sales objects
+ */
+async function seedSales(db, sales) {
+  console.log(`[Seeder] Starting to seed ${sales.length} sales...`);
+  
+  const collectionRef = db.collection('sales');
+  let batch = db.batch();
+  let operationCount = 0;
+  let batchCount = 0;
+
+  for (let i = 0; i < sales.length; i++) {
+    const sale = sales[i];
+    const docRef = collectionRef.doc(sale.id);
+    
+    const firestoreSale = {
+      ...sale,
+      timestamp: admin.firestore.Timestamp.fromDate(sale.timestamp)
+    };
+    
+    batch.set(docRef, firestoreSale);
+    operationCount++;
+    
+    if (operationCount === BATCH_SIZE || i === sales.length - 1) {
+      await batch.commit();
+      batchCount++;
+      console.log(`[Seeder] Sales batch ${batchCount} committed: ${operationCount} sales written`);
+      batch = db.batch();
+      operationCount = 0;
+    }
+  }
+  
+  console.log(`[Seeder] Successfully seeded ${sales.length} sales`);
+}
+
+/**
  * Main execution function
  */
 async function main() {
@@ -88,8 +127,8 @@ async function main() {
     const db = initializeFirebase();
     
     //  Generate booking data
-    console.log(`[Seeder] Generating ${MONTHS_OF_DATA} months of booking data...`);
-    const bookings = generateBookings(MONTHS_OF_DATA);
+    console.log(`[Seeder] Generating ${DAYS_OF_DATA} days of booking data...`);
+    const bookings = generateFutureBookings(DAYS_OF_DATA);  
     
     if (bookings.length === 0) {
       console.warn('[Seeder]   No bookings generated. Exiting.');
@@ -98,6 +137,10 @@ async function main() {
     
     // Seed to Firestore
     await seedBookings(db, bookings);
+    
+    // Generate and seed sales
+    const sales = generateSalesFromBookings(bookings);
+    await seedSales(db, sales);
     
     //  Success!
     console.log('\n========================================');

@@ -8,10 +8,11 @@
 import SwiftUI
 import AVFoundation
 
+// :UIViewControllerRepresentable is a protocol that connects the SwiftUi and to the UIKit framework
 struct WeWorkQRCodeClockIn: UIViewControllerRepresentable {
-    @Binding var scannedCode: String?
+    @Binding var scannedCode: String? //stores the stored QR code after a successful scan. the question mark means that ut could also be nil.
     //  environment variable to close the QR scanner after a successful scan
-    @Environment(\.dismiss) var dismiss
+    @Environment(\.dismiss) var dismiss // closes the QR scanner when done
     
     //Required methods for UIViewControllerRepresentable
     //  - Create the QRScannerViewController and set its delegate

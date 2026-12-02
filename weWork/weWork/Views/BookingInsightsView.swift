@@ -11,7 +11,7 @@ import Charts
 struct BookingInsightsView: View {
     @EnvironmentObject var authViewLogic: AuthenticationViewLogic
     @StateObject private var bookingManager = BookingManager()
-    @StateObject private var mlManager = MLPredictionManager()
+    @StateObject private var mlManager = MLPredictionManager() 
     @State private var exportedURLs: [URL] = []
     @State private var showShareSheet = false
     @State private var isExporting = false
@@ -21,7 +21,7 @@ struct BookingInsightsView: View {
     @State private var dailyPredictions: [(day: String, bookings: Int, revenue: Double)] = []
 
     
-    @State private var selectedPeriod: TimePeriod = .last30Days
+    @State private var selectedPeriod: TimePeriod = .last90Days
     
     enum TimePeriod: String, CaseIterable {
         case last7Days = "Last 7 Days"
@@ -29,66 +29,45 @@ struct BookingInsightsView: View {
         case last90Days = "Last 90 Days"
     }
     
-    let backgroundGradient = LinearGradient(
-        colors: [
-            Color(red: 4/255, green: 55/255, blue: 93/255),
-            Color(red: 15/255, green: 81/255, blue: 97/255)
-        ],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
     
     var body: some View {
         ZStack {
-            backgroundGradient.ignoresSafeArea()
-            
-            Image("BackgroundLines")
-                .resizable(resizingMode: .tile)
-                .blendMode(.screen)
-                .ignoresSafeArea()
-            
+            WeWorkAppBackground()
             ScrollView {
                 VStack(spacing: 20) {
                     // Top bar
                     WeWorkTopbar(showBackButton: true, notificationCount: 2)
                         .environmentObject(authViewLogic)
-                    
-                    // Booking Overview Card
+
                     bookingOverviewCard
                         .padding(.horizontal, 24)
-                    
-                    // Peak Times Chart Card
                     peakTimesCard
                         .padding(.horizontal, 24)
-                    
-                    // Party Size Distribution Card
                     partySizeCard
                         .padding(.horizontal, 24)
-                    dailyPredictionsCard  // NEW
+                    dailyPredictionsCard  
                         .padding(.horizontal, 24)
-                          
                     mlPredictionsCard
                         .padding(.horizontal, 24)
-                    
                     staffingRecommendationsCard
                         .padding(.horizontal, 24)
                 }
             }
         }
         .onAppear {
-            // TEMP TEST: Fetch all bookings without date filter
-            Task {
-                do {
-                    let testBookings = try await bookingManager.fetchAllBookingsForExport()
-                    print(" TEST: Found \(testBookings.count) total bookings in Firebase")
-                    if let first = testBookings.first {
-                        print("   First booking date: \(first.dateTime)")
-                        print("   Last booking date: \(testBookings.last?.dateTime ?? Date())")
-                    }
-                } catch {
-                    print("TEST ERROR: \(error)")
-                }
-            }
+            //  TEST: Fetch all bookings without date filter
+            // Task {
+            //     do {
+            //         let testBookings = try await bookingManager.fetchAllBookingsForExport()
+            //         print(" TEST: Found \(testBookings.count) total bookings in Firebase")
+            //         if let first = testBookings.first {
+            //             print("   First booking date: \(first.dateTime)")
+            //             print("   Last booking date: \(testBookings.last?.dateTime ?? Date())")
+            //         }
+            //     } catch {
+            //         print("TEST ERROR: \(error)")
+            //     }
+            // }
             
             fetchBookingData()
             
@@ -101,38 +80,43 @@ struct BookingInsightsView: View {
                 staffingRecommendations = calculateStaffingNeeds()
             }
             
+            
             // Debug logging to test that it gets seeder data from firebase correctly
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                print("=== BOOKING DEBUG ===")
-                print("Total bookings fetched: \(bookingManager.bookings.count)")
-                print("Loading: \(bookingManager.isLoading)")
-                print("Error: \(bookingManager.errorMessage ?? "None")")
+            // DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            //     print("=== BOOKING DEBUG ===")
+            //     print("Total bookings fetched: \(bookingManager.bookings.count)")
+            //     print("Loading: \(bookingManager.isLoading)")
+            //     print("Error: \(bookingManager.errorMessage ?? "None")")
                 
-                if let first = bookingManager.bookings.first {
-                    print("Sample booking: \(first.numberOfPeople) people, £\(first.totalBill)")
-                }
-                print("====================")
-            }
+            //     if let first = bookingManager.bookings.first {
+            //         print("Sample booking: \(first.numberOfPeople) people, £\(first.totalBill)")
+            //     }
+            //     print("====================")
+            // }
+        }
+        .onDisappear {
+            bookingManager.stopListening()
         }
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
                     isExporting = true
-                    Task {
-                        do {
-                            let urls = try await bookingManager.exportAllDatasetsForML()
-                            await MainActor.run {
-                                exportedURLs = urls
-                                showShareSheet = true
-                                isExporting = false
-                            }
-                        } catch {
-                            print("Export failed: \(error)")
-                            await MainActor.run {
-                                isExporting = false
-                            }
-                        }
-                    }
+                    // this is only commeted out as have the free version of Firebase and exporting all the bookings was exceeding the firebase quota limit.
+                    // Task {
+                    //     do {
+                    //         //let urls = try await bookingManager.exportAllDatasetsForML()
+                    //         await MainActor.run {
+                    //             //exportedURLs = urls
+                    //             showShareSheet = true
+                    //             isExporting = false
+                    //         }
+                    //     } catch {
+                    //         print("Export failed: \(error)")
+                    //         await MainActor.run {
+                    //             isExporting = false
+                    //         }
+                    //     }
+                    // }
                 } label: {
                     if isExporting {
                         ProgressView()
@@ -153,7 +137,7 @@ struct BookingInsightsView: View {
         }
     }
     
-    //  - Share Sheet Wrapper
+    //  - Share Sheet Wrapper for exporting datasets- it pops up with the iOS share options when the user taps the export button
     struct ShareView: UIViewControllerRepresentable {
         let urls: [URL]
         
@@ -460,14 +444,14 @@ struct BookingInsightsView: View {
         )
     }
 
-    // Helper to format date
+    // Helper function to format date
     private func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "EEE d MMM"
         return formatter.string(from: date)
     }
     
-    //  - Helper Views
+    // Helper Views
 
     private func calculateStaffingNeeds() -> [(date: Date, hour: Int, staff: Int)] {
         var recommendations: [(Date, Int, Int)] = []

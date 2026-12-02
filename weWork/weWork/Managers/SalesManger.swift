@@ -196,10 +196,10 @@ class SalesManager: ObservableObject {
             let dayOfWeek = calendar.component(.weekday, from: date)
             let isWeekend = dayOfWeek == 1 || dayOfWeek == 7 // Sunday or Saturday
             
-            // Weekend gets 30-50% less traffic
-            let baseTransactions = isWeekend ? Int.random(in: 15...30) : Int.random(in: 40...70)
+            // Weekend gets MORE traffic (busier than weekdays)
+            let averageTransactions = isWeekend ? Int.random(in: 100...125) : Int.random(in: 40...60)
             
-            for _ in 0..<baseTransactions {
+            for _ in 0..<averageTransactions {
                 // Generate realistic time distribution
                 let hour: Int
                 if isWeekend {
@@ -244,7 +244,17 @@ class SalesManager: ObservableObject {
         
         print("[SalesManager] Dummy data generation complete")
     }
+
+    func getTotalRevenue() -> Double {
+        sales.reduce(0) { $0 + $1.amount }
+    }
     
+    func stopListening() {
+        listener?.remove()
+        listener = nil
+    }
+    
+    // deinitailiser used to destroy the listener when the SalesManager is destroyed from memory. 
     deinit {
         listener?.remove()
     }

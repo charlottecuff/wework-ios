@@ -14,6 +14,7 @@ struct AddShiftSelection: Identifiable {
 
 struct ManageRotaView: View {
     @StateObject private var shiftManager = ShiftManager()
+    @EnvironmentObject var authViewLogic: AuthenticationViewLogic
     @StateObject private var teamManager = ManageTeam()
     @State private var weekOffset: Int = 0
     @State private var addShiftSelection: AddShiftSelection?
@@ -28,26 +29,21 @@ struct ManageRotaView: View {
         return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: monday) }
     }
     
-    let backgroundGradient = LinearGradient(
-        colors: [
-            Color(red: 4/255, green: 55/255, blue: 93/255),
-            Color(red: 44/255, green: 93/255, blue: 125/255)
-        ],
-        startPoint: .top,
-        endPoint: .bottom
-    )
+   
     
     var body: some View {
         ZStack {
-            backgroundGradient.ignoresSafeArea()
-            Image("BackgroundLines")
-                .resizable(resizingMode: .tile)
-                .blendMode(.screen)
-                .ignoresSafeArea()
+            WeWorkAppBackground()
             
             VStack(spacing: 0) {
-                topBar
-                weekNavigator
+                WeWorkTopbar(showBackButton: false, notificationCount: 2)
+                    .environmentObject(authViewLogic)
+                WeWorkWeekNavigator(
+                    weekRangeLabel: weekRangeText,
+                    onPrevious: { weekOffset -= 1 },
+                    onNext: { weekOffset += 1 }
+                )
+                .padding(.top, 8)
                 
                 // Grid container
                 ScrollView([.horizontal, .vertical]) {
@@ -92,28 +88,7 @@ struct ManageRotaView: View {
         }
     }
     
-    //  Top Bar
-    private var topBar: some View {
-        HStack {
-            Text("STAFF")
-                .font(.system(size: 20, weight: .bold))
-                .foregroundColor(.white)
-            
-            Spacer()
-            
-            Button {
-                // Menu action
-            } label: {
-                Image(systemName: "line.3.horizontal")
-                    .font(.system(size: 20))
-                    .foregroundColor(.white)
-            }
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 50)
-        .padding(.bottom, 16)
-        .background(Color(red: 44/255, green: 93/255, blue: 125/255))
-    }
+   
     
     // Week Navigator
     private var weekNavigator: some View {

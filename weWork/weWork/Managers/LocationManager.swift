@@ -35,6 +35,11 @@ class LocationManager: NSObject, ObservableObject {
     func startMonitoring() {
         locationManager.startUpdatingLocation()
     }
+
+    // stop GPS updates when the clock-in screen closes to save battery
+    func stopMonitoring() {
+        locationManager.stopUpdatingLocation()
+    }
     
     func checkIfAtWork(currentLocation: CLLocation) -> Bool {
         return workLocations.contains { workplace in
